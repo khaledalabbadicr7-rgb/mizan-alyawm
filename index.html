@@ -49,7 +49,7 @@
       --shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
     }
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
         --bg: #13110e;
         --card: #1d1a15;
         --content: #16130f;
@@ -85,6 +85,42 @@
         --cardpay-bd: rgba(167, 139, 250, 0.35);
         --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
       }
+    }
+    :root[data-theme="dark"] {
+      --bg: #13110e;
+      --card: #1d1a15;
+      --content: #16130f;
+      --border: #322c23;
+      --text: #f5f1e8;
+      --muted: #a69b88;
+      --gold: #e8be57;
+      --gold-fill: #e8be57;
+      --gold-bg: rgba(232, 190, 87, 0.14);
+      --gold-bd: rgba(232, 190, 87, 0.34);
+      --primary: #e8be57;
+      --primary-fg: #1c1917;
+      --sale: #4ade80;
+      --sale-bg: rgba(74, 222, 128, 0.12);
+      --sale-bd: rgba(74, 222, 128, 0.32);
+      --buy: #f87171;
+      --buy-bg: rgba(248, 113, 113, 0.12);
+      --buy-bd: rgba(248, 113, 113, 0.32);
+      --labor: #60a5fa;
+      --labor-bg: rgba(96, 165, 250, 0.12);
+      --labor-bd: rgba(96, 165, 250, 0.32);
+      --other: #fb923c;
+      --other-bg: rgba(251, 146, 60, 0.13);
+      --other-bd: rgba(251, 146, 60, 0.35);
+      --est: #2dd4bf;
+      --est-bg: rgba(45, 212, 191, 0.12);
+      --est-bd: rgba(45, 212, 191, 0.32);
+      --worker: #cbd5e1;
+      --worker-bg: rgba(148, 163, 184, 0.14);
+      --worker-bd: rgba(148, 163, 184, 0.32);
+      --cardpay: #c4b5fd;
+      --cardpay-bg: rgba(167, 139, 250, 0.14);
+      --cardpay-bd: rgba(167, 139, 250, 0.35);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -278,6 +314,24 @@
     .modal-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
     pre.report { margin: 0; background: var(--content); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: inherit; font-size: 13px; line-height: 1.75; white-space: pre-wrap; }
 
+    /* Settings */
+    .set-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .set-group { background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 9px; }
+    .set-group-title { font-size: 12.5px; font-weight: 800; color: var(--text); }
+    .set-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+    .set-row small { display: block; font-size: 11.5px; color: var(--muted); }
+    .set-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .set-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .set-stat { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px; }
+    .set-stat small { display: block; font-size: 11px; color: var(--muted); }
+    .set-stat strong { font-size: 14px; }
+    .danger-zone { background: var(--buy-bg); border: 1px solid var(--buy-bd); border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
+    .danger-zone .set-group-title { color: var(--buy); }
+    .danger-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--buy-bd); font-size: 12.5px; }
+    .danger-item:first-of-type { border-top: 0; padding-top: 2px; }
+    .danger-item small { display: block; font-size: 11.5px; color: var(--muted); }
+    .btn-danger-solid { background: var(--buy); color: #fff; border-color: var(--buy); }
+
     /* Toast */
     .toast-wrap { position: fixed; bottom: 16px; right: 16px; left: 16px; z-index: 80; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
     .toast { background: var(--text); color: var(--card); padding: 9px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700; box-shadow: var(--shadow); text-align: center; }
@@ -311,6 +365,7 @@
           <button id="btnSaveTop" type="button" class="btn btn-primary btn-sm">حفظ اليوم</button>
           <button id="btnOpenReport" type="button" class="btn btn-sale btn-sm">التقارير / واتساب</button>
           <button id="btnNewDayModal" type="button" class="btn btn-sm btn-danger">يوم جديد</button>
+          <button id="btnOpenSettings" type="button" class="btn btn-sm" aria-label="الإعدادات">⚙️ الإعدادات</button>
         </div>
       </div>
       <div class="meta-row">
@@ -662,6 +717,137 @@
     </div>
   </div>
 
+  <!-- MODAL: Settings (General & Data Management / Reset) -->
+  <div id="settingsModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="modal-hdr">
+        <strong>⚙️ إعدادات التطبيق</strong>
+        <button data-close="settingsModal" type="button" class="btn btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="set-tabs">
+          <button id="setTabGeneral" type="button" class="btn btn-primary btn-sm">إعدادات عامة</button>
+          <button id="setTabData" type="button" class="btn btn-sm">إدارة البيانات وإعادة التهيئة</button>
+        </div>
+
+        <!-- General Settings Panel -->
+        <div id="setPanelGeneral" style="display:flex;flex-direction:column;gap:10px">
+          <div class="set-group">
+            <div class="set-group-title">المظهر والهوية</div>
+            <div class="set-row">
+              <div><strong>المظهر</strong><small>اختر الوضع المناسب للقراءة في المحل</small></div>
+              <select id="setTheme">
+                <option value="auto">تلقائي (حسب الجهاز)</option>
+                <option value="light">فاتح</option>
+                <option value="dark">داكن</option>
+              </select>
+            </div>
+            <label class="field">
+              <span>اسم المحل / الفرع الافتراضي</span>
+              <input id="setDefaultShop" type="text" placeholder="مثال: فرع السوق — أحمد" style="height:38px;font-size:13.5px;font-weight:600" />
+            </label>
+          </div>
+
+          <div class="set-group">
+            <div class="set-group-title">تنبيهات سعر الجرام (ر.س/جم)</div>
+            <div style="font-size:12px;color:var(--muted)">يُنبّهك إذا أدخلت سعراً أو وزناً يعطي سعر جرام خارج هذا النطاق (لتفادي أخطاء الأصفار).</div>
+            <div class="set-pair">
+              <label class="field"><span>أدنى سعر بيع</span><input id="setSaleMin" type="text" inputmode="decimal" class="tabular" style="height:38px;font-size:13.5px" /></label>
+              <label class="field"><span>أعلى سعر بيع</span><input id="setSaleMax" type="text" inputmode="decimal" class="tabular" style="height:38px;font-size:13.5px" /></label>
+            </div>
+            <div class="set-pair">
+              <label class="field"><span>أدنى سعر شراء</span><input id="setBuyMin" type="text" inputmode="decimal" class="tabular" style="height:38px;font-size:13.5px" /></label>
+              <label class="field"><span>أعلى سعر شراء</span><input id="setBuyMax" type="text" inputmode="decimal" class="tabular" style="height:38px;font-size:13.5px" /></label>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <div class="set-group-title">التذكير والأمان</div>
+            <label class="set-row" style="cursor:pointer">
+              <div><strong>تذكير بالنسخة الاحتياطية</strong><small>إظهار شريط تذكير لحفظ نسخة احتياطية</small></div>
+              <input id="setBackupRemind" type="checkbox" checked />
+            </label>
+            <div class="set-row">
+              <div><strong>مدة التذكير</strong><small>كل كم يوم يظهر التذكير</small></div>
+              <select id="setRemindDays">
+                <option value="3">كل 3 أيام</option>
+                <option value="7">كل أسبوع (7 أيام)</option>
+                <option value="14">كل أسبوعين (14 يوماً)</option>
+                <option value="30">كل شهر (30 يوماً)</option>
+              </select>
+            </div>
+            <label class="set-row" style="cursor:pointer">
+              <div><strong>تأكيد قبل حذف أي صف</strong><small>لتفادي الحذف بالخطأ أثناء الإدخال السريع</small></div>
+              <input id="setConfirmRowDel" type="checkbox" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Data Management & Reset Panel -->
+        <div id="setPanelData" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+          <div class="set-group">
+            <div class="set-group-title">ملخص البيانات المحفوظة على جهازك</div>
+            <div class="set-stats" id="setDataStats"></div>
+          </div>
+
+          <div class="set-group">
+            <div class="set-group-title">النسخ الاحتياطي والاستعادة</div>
+            <div class="actions">
+              <button id="btnSetBackup" type="button" class="btn btn-primary btn-sm">حفظ نسخة احتياطية (JSON)</button>
+              <button id="btnSetShareBackup" type="button" class="btn btn-gold btn-sm hidden">مشاركة النسخة</button>
+              <label for="restoreInput" class="btn btn-sm">استعادة نسخة</label>
+            </div>
+          </div>
+
+          <div class="danger-zone">
+            <div class="set-group-title">منطقة الحذف وإعادة التهيئة</div>
+            <div class="danger-item">
+              <div><strong>مسح بيانات اليوم الحالي فقط</strong><small>يصفّر صفوف وأرصدة اليوم المفتوح ولا يمس الأيام المحفوظة</small></div>
+              <button id="btnResetToday" type="button" class="btn btn-sm btn-danger">مسح اليوم</button>
+            </div>
+            <div class="danger-item">
+              <div><strong>حذف جميع أيام السجل السنوي</strong><small>يحذف كل الأيام المحفوظة نهائياً ويبقي اليوم المفتوح والإعدادات</small></div>
+              <button id="btnResetHistory" type="button" class="btn btn-sm btn-danger">حذف السجل</button>
+            </div>
+            <div class="danger-item">
+              <div><strong>إعادة تهيئة التطبيق بالكامل</strong><small>يحذف اليوم الحالي + السجل السنوي + الإعدادات (ضبط المصنع)</small></div>
+              <button id="btnResetFactory" type="button" class="btn btn-sm btn-danger-solid">إعادة تهيئة كاملة</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-ftr">
+        <span style="font-size:11.5px;color:var(--muted)">تُحفظ الإعدادات محلياً على جهازك</span>
+        <div style="display:flex;gap:6px">
+          <button data-close="settingsModal" type="button" class="btn">إغلاق</button>
+          <button id="btnSaveSettings" type="button" class="btn btn-primary">حفظ الإعدادات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Safe Reset / Delete Confirmation -->
+  <div id="resetConfirmModal" class="modal-bg hidden" style="z-index:60">
+    <div class="modal" style="max-width:440px">
+      <div class="modal-hdr">
+        <strong id="rcTitle" style="color:var(--buy)">تأكيد الحذف</strong>
+        <button data-close="resetConfirmModal" type="button" class="btn btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="rcDesc" style="margin:0;font-size:13.5px;line-height:1.65"></p>
+        <button id="btnRcBackupFirst" type="button" class="btn btn-gold btn-sm" style="align-self:flex-start">حفظ نسخة احتياطية أولاً (موصى به)</button>
+        <label id="rcPhraseWrap" class="field hidden">
+          <span>للتأكيد النهائي اكتب كلمة: <strong style="color:var(--buy)">حذف</strong></span>
+          <input id="rcPhraseInput" type="text" placeholder="اكتب: حذف" autocomplete="off" style="height:40px;font-size:14px" />
+        </label>
+      </div>
+      <div class="modal-ftr">
+        <button data-close="resetConfirmModal" type="button" class="btn">إلغاء</button>
+        <button id="btnRcConfirm" type="button" class="btn btn-danger-solid">تأكيد الحذف</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toastWrap" class="toast-wrap"></div>
 
   <script>
@@ -720,11 +906,33 @@
     };
     let hist = [];
     let backupMeta = { lastBackupAt: null, lastBackupCount: 0 };
+    const SETTINGS_KEY = 'mizan_settings_v9';
+    const defaultSettings = () => ({
+      theme: 'auto',
+      defaultShop: '',
+      saleMin: 280, saleMax: 850,
+      buyMin: 200, buyMax: 600,
+      backupRemind: true,
+      remindDays: 7,
+      confirmRowDel: false
+    });
+    let settings = defaultSettings();
     let undoStack = [];
     let activeNav = 'sale';
     let editCtx = null;
     let histYear = 'all', histMonth = 'all', histQuery = '';
     let pendingRestore = null;
+    let pendingResetAction = null;
+
+    const applyTheme = () => {
+      const th = settings.theme || 'auto';
+      if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th);
+      else document.documentElement.removeAttribute('data-theme');
+    };
+    const saveSettings = () => {
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {}
+      applyTheme();
+    };
 
     const $ = id => document.getElementById(id);
     const toast = msg => {
@@ -835,6 +1043,12 @@
         const b = JSON.parse(localStorage.getItem(BK_META));
         if (b && typeof b === 'object') backupMeta = { ...backupMeta, ...b };
       } catch (_) {}
+      try {
+        const st = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+        if (st && typeof st === 'object') settings = { ...defaultSettings(), ...st };
+      } catch (_) {}
+      applyTheme();
+      if (!state.shop && settings.defaultShop) state.shop = settings.defaultShop;
       // Request persistent browser storage so mobile OS won't evict saved days
       try { navigator.storage?.persist?.(); } catch (_) {}
     }
@@ -848,8 +1062,10 @@
     function priceFlag(sec, amount, weight) {
       if (!SECTIONS[sec].hasW || amount <= 0 || weight <= 0) return '';
       const ppg = amount / weight;
-      if (sec === 'sale' && (ppg < 280 || ppg > 850)) return `سعر/جم غير معتاد (${fmt(ppg, 0)})`;
-      if (sec === 'buy' && (ppg < 200 || ppg > 600)) return `سعر/جم غير معتاد (${fmt(ppg, 0)})`;
+      const sMin = Number(settings.saleMin) || 0, sMax = Number(settings.saleMax) || 999999;
+      const bMin = Number(settings.buyMin) || 0, bMax = Number(settings.buyMax) || 999999;
+      if (sec === 'sale' && ((sMin > 0 && ppg < sMin) || (sMax > 0 && ppg > sMax))) return `سعر/جم غير معتاد (${fmt(ppg, 0)})`;
+      if (sec === 'buy' && ((bMin > 0 && ppg < bMin) || (bMax > 0 && ppg > bMax))) return `سعر/جم غير معتاد (${fmt(ppg, 0)})`;
       return '';
     }
 
@@ -920,9 +1136,10 @@
 
       // Backup reminder check
       const rem = $('backupReminder');
+      const rDays = Number(settings.remindDays) || 7;
       const daysSince = backupMeta.lastBackupAt ? (Date.now() - new Date(backupMeta.lastBackupAt).getTime()) / 86400000 : 999;
       const unsavedNewDays = hist.length - (backupMeta.lastBackupCount || 0);
-      if (hist.length >= 3 && (daysSince >= 7 || unsavedNewDays >= 7 || !backupMeta.lastBackupAt)) {
+      if (settings.backupRemind !== false && hist.length >= 3 && (daysSince >= rDays || unsavedNewDays >= rDays || !backupMeta.lastBackupAt)) {
         rem.classList.remove('hidden');
         $('backupReminderText').textContent = !backupMeta.lastBackupAt
           ? `لديك ${hist.length} أيام محفوظة بدون نسخة احتياطية — احفظ نسخة احتياطية لحماية بياناتك.`
@@ -1573,6 +1790,7 @@
       const id = tr.dataset.id;
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (act === 'del') {
+        if (settings.confirmRowDel && !confirm('هل تريد حذف هذا الصف؟')) return;
         pushUndo();
         state.rows[activeNav] = state.rows[activeNav].filter(r => r.id !== id);
         if (editCtx && editCtx.id === id) cancelEdit();
@@ -1779,8 +1997,163 @@
     $('btnToggleRef').addEventListener('click', () => { const hide = !$('refBody').classList.contains('hidden'); $('refBody').classList.toggle('hidden', hide); $('btnToggleRef').textContent = hide ? 'إظهار' : 'إخفاء'; });
     $('btnClearRef').addEventListener('click', () => { $('refImg').src = ''; $('refBody').classList.add('hidden'); $('btnToggleRef').classList.add('hidden'); $('btnClearRef').classList.add('hidden'); });
 
+    // Settings Modal & Safe Reset Flow
+    function switchSetTab(tab) {
+      const isGen = tab === 'general';
+      $('setTabGeneral').className = isGen ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+      $('setTabData').className = !isGen ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+      $('setPanelGeneral').classList.toggle('hidden', !isGen);
+      $('setPanelData').classList.toggle('hidden', isGen);
+      $('btnSaveSettings').classList.toggle('hidden', !isGen);
+      if (!isGen) renderSettingsStats();
+    }
+
+    function renderSettingsStats() {
+      const cNow = calcFor(state);
+      const totalBytes = [SK, HK, BK_META, SETTINGS_KEY].reduce((sum, key) => sum + new Blob([localStorage.getItem(key) || '']).size, 0);
+      const sizeKB = (totalBytes / 1024).toFixed(1);
+      const lastBk = backupMeta.lastBackupAt ? backupMeta.lastBackupAt.slice(0, 10) : 'لا توجد';
+      $('setDataStats').innerHTML = `
+        <div class="set-stat"><small>الأيام المحفوظة بالسجل</small><strong class="tabular">${hist.length} / ${MAX_DAYS} يوم</strong></div>
+        <div class="set-stat"><small>صفوف اليوم الحالي</small><strong class="tabular">${cNow.rowCount} صف</strong></div>
+        <div class="set-stat"><small>المساحة المستخدمة</small><strong class="tabular">${sizeKB} KB</strong></div>
+        <div class="set-stat"><small>آخر نسخة احتياطية</small><strong class="tabular">${esc(lastBk)}</strong></div>`;
+      $('btnSetShareBackup').classList.toggle('hidden', !(navigator.canShare && typeof File !== 'undefined'));
+    }
+
+    function openSettingsModal(tab = 'general') {
+      $('setTheme').value = settings.theme || 'auto';
+      $('setDefaultShop').value = settings.defaultShop || '';
+      $('setSaleMin').value = settings.saleMin ?? 280;
+      $('setSaleMax').value = settings.saleMax ?? 850;
+      $('setBuyMin').value = settings.buyMin ?? 200;
+      $('setBuyMax').value = settings.buyMax ?? 600;
+      $('setBackupRemind').checked = settings.backupRemind !== false;
+      $('setRemindDays').value = String(settings.remindDays || 7);
+      $('setConfirmRowDel').checked = !!settings.confirmRowDel;
+      switchSetTab(tab);
+      $('settingsModal').classList.remove('hidden');
+    }
+
+    function openResetConfirm(action) {
+      pendingResetAction = action;
+      $('rcPhraseInput').value = '';
+      if (action === 'today') {
+        $('rcTitle').textContent = 'مسح بيانات اليوم الحالي';
+        $('rcDesc').textContent = 'سيتم حذف جميع صفوف وأرصدة اليوم المفتوح حالياً فقط، ولن تتأثر الأيام المحفوظة في السجل السنوي.';
+        $('rcPhraseWrap').classList.add('hidden');
+        $('btnRcConfirm').textContent = 'مسح اليوم';
+        $('btnRcConfirm').disabled = false;
+      } else if (action === 'history') {
+        $('rcTitle').textContent = 'حذف جميع أيام السجل السنوي';
+        $('rcDesc').innerHTML = `سيتم حذف <b>${hist.length} يوم</b> محفوظ في السجل السنوي نهائياً، مع الإبقاء على اليوم المفتوح والإعدادات.`;
+        $('rcPhraseWrap').classList.remove('hidden');
+        $('btnRcConfirm').textContent = 'حذف السجل نهائياً';
+        $('btnRcConfirm').disabled = true;
+      } else {
+        $('rcTitle').textContent = 'إعادة تهيئة التطبيق بالكامل';
+        $('rcDesc').innerHTML = `تحذير: سيتم حذف <b>كل شيء</b> (اليوم الحالي + <b>${hist.length} يوم</b> في السجل السنوي + الإعدادات + سجل النسخ) وإرجاع التطبيق جديداً تماماً كما كان أول مرة.`;
+        $('rcPhraseWrap').classList.remove('hidden');
+        $('btnRcConfirm').textContent = 'إعادة تهيئة كاملة';
+        $('btnRcConfirm').disabled = true;
+      }
+      $('resetConfirmModal').classList.remove('hidden');
+      if (action !== 'today') $('rcPhraseInput').focus();
+    }
+
+    function executeResetAction() {
+      const act = pendingResetAction;
+      pendingResetAction = null;
+      if (act === 'today') {
+        pushUndo();
+        state = {
+          recordId: null, dirty: false,
+          date: state.date || today(),
+          shop: settings.defaultShop || state.shop || '',
+          sheetNo: state.sheetNo || '',
+          incoming: '', prevBal: '', actualBal: '',
+          rows: emptyRows()
+        };
+        cancelEdit(); saveState(false); renderAll(); renderSettingsStats();
+        toast('تم مسح بيانات اليوم الحالي ✓');
+      } else if (act === 'history') {
+        hist = [];
+        state.recordId = null;
+        state.dirty = calcFor(state).rowCount > 0;
+        histYear = 'all'; histMonth = 'all'; histQuery = '';
+        saveHist(); saveState(false); renderAll(); renderSettingsStats();
+        toast('تم حذف جميع أيام السجل السنوي ✓');
+      } else if (act === 'factory') {
+        [SK, HK, BK_META, SETTINGS_KEY, OLD_SK, OLD_HK].forEach(key => {
+          try { localStorage.removeItem(key); } catch (_) {}
+        });
+        settings = defaultSettings();
+        applyTheme();
+        backupMeta = { lastBackupAt: null, lastBackupCount: 0 };
+        hist = [];
+        undoStack = [];
+        $('btnUndo').disabled = true;
+        histYear = 'all'; histMonth = 'all'; histQuery = '';
+        state = {
+          recordId: null, dirty: false,
+          date: today(), shop: '', sheetNo: '',
+          incoming: '', prevBal: '', actualBal: '',
+          rows: emptyRows()
+        };
+        cancelEdit();
+        activeNav = 'sale';
+        saveState(false); saveHist(); saveBackupMeta();
+        renderAll();
+        $('settingsModal').classList.add('hidden');
+        toast('تمت إعادة تهيئة التطبيق بالكامل ✓');
+      }
+      $('resetConfirmModal').classList.add('hidden');
+    }
+
+    $('btnOpenSettings').addEventListener('click', () => openSettingsModal('general'));
+    $('setTabGeneral').addEventListener('click', () => switchSetTab('general'));
+    $('setTabData').addEventListener('click', () => switchSetTab('data'));
+    $('setTheme').addEventListener('change', e => {
+      settings.theme = e.target.value;
+      applyTheme();
+    });
+    $('btnSaveSettings').addEventListener('click', () => {
+      const sMin = parseNum($('setSaleMin').value);
+      const sMax = parseNum($('setSaleMax').value);
+      const bMin = parseNum($('setBuyMin').value);
+      const bMax = parseNum($('setBuyMax').value);
+      settings = {
+        theme: $('setTheme').value || 'auto',
+        defaultShop: $('setDefaultShop').value.trim(),
+        saleMin: sMin, saleMax: sMax > 0 ? sMax : 850,
+        buyMin: bMin, buyMax: bMax > 0 ? bMax : 600,
+        backupRemind: $('setBackupRemind').checked,
+        remindDays: parseInt($('setRemindDays').value, 10) || 7,
+        confirmRowDel: $('setConfirmRowDel').checked
+      };
+      if (settings.defaultShop && !state.shop) {
+        state.shop = settings.defaultShop;
+        saveState(false);
+      }
+      saveSettings();
+      renderAll();
+      $('settingsModal').classList.add('hidden');
+      toast('تم حفظ الإعدادات ✓');
+    });
+    $('btnSetBackup').addEventListener('click', () => { downloadBackup(); renderSettingsStats(); });
+    $('btnSetShareBackup').addEventListener('click', async () => { await shareBackup(); renderSettingsStats(); });
+    $('btnResetToday').addEventListener('click', () => openResetConfirm('today'));
+    $('btnResetHistory').addEventListener('click', () => openResetConfirm('history'));
+    $('btnResetFactory').addEventListener('click', () => openResetConfirm('factory'));
+    $('btnRcBackupFirst').addEventListener('click', () => { downloadBackup(); renderSettingsStats(); });
+    $('rcPhraseInput').addEventListener('input', e => {
+      const v = e.target.value.trim();
+      $('btnRcConfirm').disabled = (v !== 'حذف' && v !== 'مسح');
+    });
+    $('btnRcConfirm').addEventListener('click', executeResetAction);
+
     document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => $(b.dataset.close).classList.add('hidden')));
-    ['reportModal', 'newDayModal', 'restoreModal'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) $(id).classList.add('hidden'); }));
+    ['reportModal', 'newDayModal', 'restoreModal', 'settingsModal', 'resetConfirmModal'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) $(id).classList.add('hidden'); }));
 
     loadAll();
     renderAll();
