@@ -291,6 +291,16 @@
       .weight-strip .w-box.wb-net { grid-column: span 2; }
     }
 
+    .avg-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .avg-box { background: var(--content); border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px; min-width: 0; text-align: center; }
+    .avg-box small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+    .avg-box strong { display: block; font-size: 14px; font-weight: 800; margin-top: 1px; }
+    .avg-box span { display: block; font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+    .avg-box.av-sale { border-color: var(--sale-bd); background: var(--sale-bg); }
+    .avg-box.av-sale strong { color: var(--sale); }
+    .avg-box.av-buy { border-color: var(--buy-bd); background: var(--buy-bg); }
+    .avg-box.av-buy strong { color: var(--buy); }
+
     .months-grid { display: flex; flex-direction: column; gap: 10px; }
     .month-card { border: 1px solid var(--border); border-radius: 12px; padding: 11px; background: var(--card); display: flex; flex-direction: column; gap: 9px; }
     .month-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
@@ -638,6 +648,7 @@
         <span class="badge b-gold tabular" id="periodDaysBadge">0 يوم</span>
       </div>
       <div id="periodWeights" class="weight-strip"></div>
+      <div id="periodAvgs" class="avg-strip"></div>
       <div class="period-kpis" id="periodKpis"></div>
 
       <!-- Month-by-Month Breakdown (each month has its own rectangular boxes) -->
@@ -1485,6 +1496,21 @@
         <div class="w-box wb-buy"><small>إجمالي وزن المشتريات</small><strong class="tabular">${fmt(g.bW)} جم</strong></div>
         <div class="w-box wb-net"><small>صافي الوزن الخارج</small><strong class="tabular">${fmt(g.netW)} جم</strong></div>`;
 
+      // Average price per gram boxes (total amount ÷ total weight)
+      const avgSale = g.sW > 0 ? g.sA / g.sW : 0;
+      const avgBuy = g.bW > 0 ? g.bA / g.bW : 0;
+      $('periodAvgs').innerHTML = `
+        <div class="avg-box av-sale">
+          <small>متوسط جرام المبيعات</small>
+          <strong class="tabular">${g.sW > 0 ? `${fmt(avgSale)} ر.س/جم` : '—'}</strong>
+          <span class="tabular">${g.sW > 0 ? `${fmtMoney(g.sA)} ÷ ${fmt(g.sW)} جم` : 'لا يوجد وزن مبيعات'}</span>
+        </div>
+        <div class="avg-box av-buy">
+          <small>متوسط جرام المشتريات</small>
+          <strong class="tabular">${g.bW > 0 ? `${fmt(avgBuy)} ر.س/جم` : '—'}</strong>
+          <span class="tabular">${g.bW > 0 ? `${fmtMoney(g.bA)} ÷ ${fmt(g.bW)} جم` : 'لا يوجد وزن مشتريات'}</span>
+        </div>`;
+
       $('periodKpis').innerHTML = `
         <div class="p-kpi pk-sale"><small>إجمالي المبيعات</small><strong class="tabular" style="color:var(--sale)">${fmtMoney(g.sA)} ر.س</strong><span class="w-pill tabular">الوزن: ${fmt(g.sW)} جم</span></div>
         <div class="p-kpi pk-buy"><small>إجمالي المشتريات</small><strong class="tabular" style="color:var(--buy)">${fmtMoney(g.bA)} ر.س</strong><span class="w-pill tabular">الوزن: ${fmt(g.bW)} جم</span></div>
@@ -1513,6 +1539,8 @@
         mbBox.innerHTML = ymKeys.map(ym => {
           const [yy, mm] = ym.split('-');
           const mg = sumGroup(byMonthMap.get(ym));
+          const mAvgSale = mg.sW > 0 ? mg.sA / mg.sW : 0;
+          const mAvgBuy = mg.bW > 0 ? mg.bA / mg.bW : 0;
           const mLabel = `${MONTHS_AR[mm] || mm} ${yy}`;
           return `
             <div class="month-card">
@@ -1530,6 +1558,18 @@
                 <div class="w-box wb-sale"><small>وزن المبيعات</small><strong class="tabular">${fmt(mg.sW)} جم</strong></div>
                 <div class="w-box wb-buy"><small>وزن المشتريات</small><strong class="tabular">${fmt(mg.bW)} جم</strong></div>
                 <div class="w-box wb-net"><small>صافي الوزن</small><strong class="tabular">${fmt(mg.netW)} جم</strong></div>
+              </div>
+              <div class="avg-strip">
+                <div class="avg-box av-sale">
+                  <small>متوسط جرام المبيعات</small>
+                  <strong class="tabular">${mg.sW > 0 ? `${fmt(mAvgSale)} ر.س/جم` : '—'}</strong>
+                  <span class="tabular">${mg.sW > 0 ? `${fmtMoney(mg.sA)} ÷ ${fmt(mg.sW)} جم` : '—'}</span>
+                </div>
+                <div class="avg-box av-buy">
+                  <small>متوسط جرام المشتريات</small>
+                  <strong class="tabular">${mg.bW > 0 ? `${fmt(mAvgBuy)} ر.س/جم` : '—'}</strong>
+                  <span class="tabular">${mg.bW > 0 ? `${fmtMoney(mg.bA)} ÷ ${fmt(mg.bW)} جم` : '—'}</span>
+                </div>
               </div>
               <div class="month-boxes">
                 <div class="m-rect pk-sale"><small>المبيعات</small><strong class="tabular" style="color:var(--sale)">${fmtMoney(mg.sA)} ر.س</strong><span class="tabular">الوزن: ${fmt(mg.sW)} جم</span></div>
@@ -1733,12 +1773,14 @@
         '━━━━━━━━━━━━━━━━━━',
         `إجمالي المبيعات: ${fmtMoney(c.t.sale.amt)} ر.س`,
         `إجمالي وزن المبيعات: ${fmt(c.t.sale.w)} جم`,
+        c.t.sale.w > 0 ? `متوسط جرام المبيعات: ${fmt(c.t.sale.amt / c.t.sale.w)} ر.س/جم` : '',
         c.incoming > 0 ? `الواردات: ${fmtMoney(c.incoming)} ر.س` : '',
         c.prevBal > 0 ? `الرصيد السابق: ${fmtMoney(c.prevBal)} ر.س` : '',
         `المجموع (الوارد): ${fmtMoney(c.rightTotal)} ر.س`,
         '━━━━━━━━━━━━━━━━━━',
         `إجمالي المشتريات: ${fmtMoney(c.t.buy.amt)} ر.س`,
         `إجمالي وزن المشتريات: ${fmt(c.t.buy.w)} جم`,
+        c.t.buy.w > 0 ? `متوسط جرام المشتريات: ${fmt(c.t.buy.amt / c.t.buy.w)} ر.س/جم` : '',
         `أجور: ${fmtMoney(c.t.labor.amt)} ر.س`,
         `مصروفات أخرى: ${fmtMoney(c.t.other.amt)} ر.س`,
         c.t.worker.amt > 0 ? `مصروفات عمال: ${fmtMoney(c.t.worker.amt)} ر.س` : '',
@@ -1855,10 +1897,12 @@
         '━━━━━━━━━━━━━━━━━━',
         `إجمالي المبيعات: ${fmtMoney(sA)} ر.س`,
         `إجمالي وزن المبيعات: ${fmt(sW)} جم`,
+        sW > 0 ? `متوسط جرام المبيعات: ${fmt(sA / sW)} ر.س/جم` : '',
         inc > 0 ? `إجمالي الواردات: ${fmtMoney(inc)} ر.س` : '',
         '━━━━━━━━━━━━━━━━━━',
         `إجمالي المشتريات: ${fmtMoney(bA)} ر.س`,
         `إجمالي وزن المشتريات: ${fmt(bW)} جم`,
+        bW > 0 ? `متوسط جرام المشتريات: ${fmt(bA / bW)} ر.س/جم` : '',
         `إجمالي الأجور: ${fmtMoney(lab)} ر.س`,
         `إجمالي مصروفات أخرى: ${fmtMoney(oth)} ر.س`,
         `إجمالي مصروفات عمال: ${fmtMoney(wrk)} ر.س`,
