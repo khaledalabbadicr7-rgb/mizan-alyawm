@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <title>ميزان اليوم — دفتر المبيعات والمشتريات والخرجيات</title>
+  <title>ميزان اليوم — دفتر الذهب السنوي (365 يوم)</title>
   <style>
     :root {
       --bg: #f5f2ea;
@@ -92,6 +92,7 @@
     button, input, textarea, select { font-family: inherit; color: inherit; }
     .tabular { font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
+    .sr-file { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }
 
     .container { max-width: 1080px; margin: 0 auto; padding: 10px 12px 28px; display: flex; flex-direction: column; gap: 11px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; box-shadow: var(--shadow); }
@@ -100,28 +101,34 @@
     .hdr-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon { width: 40px; height: 40px; border-radius: 11px; background: var(--gold-bg); border: 1px solid var(--gold-bd); color: var(--gold); display: grid; place-items: center; font-size: 19px; flex-shrink: 0; }
-    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.2; }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.2; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 12.5px; font-weight: 700; cursor: pointer; user-select: none; min-height: 38px; transition: opacity .15s, transform .1s; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 12.5px; font-weight: 700; cursor: pointer; user-select: none; min-height: 38px; text-decoration: none; transition: opacity .15s, transform .1s; }
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
     .btn-gold { background: var(--gold-bg); color: var(--gold); border-color: var(--gold-bd); }
     .btn-sale { background: var(--sale-bg); color: var(--sale); border-color: var(--sale-bd); }
     .btn-danger { color: var(--buy); }
-    .btn-sm { padding: 5px 9px; min-height: 31px; font-size: 12px; border-radius: 8px; }
+    .btn-sm { padding: 5px 9px; min-height: 32px; font-size: 12px; border-radius: 8px; }
 
-    .meta-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+    .meta-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    .meta-fields { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .meta-row label { display: inline-flex; align-items: center; gap: 5px; }
-    input[type="text"], input[type="date"], input[type="number"], textarea {
+    input[type="text"], input[type="date"], input[type="search"], textarea, select {
       background: var(--content); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 14px; outline: none; max-width: 100%;
     }
     .meta-row input { padding: 5px 8px; font-size: 12.5px; }
-    input:focus, textarea:focus { border-color: var(--gold-fill); box-shadow: 0 0 0 2px var(--gold-bg); }
+    input:focus, textarea:focus, select:focus { border-color: var(--gold-fill); box-shadow: 0 0 0 2px var(--gold-bg); }
 
-    /* Sticky mini summary bar */
+    /* Save status chip */
+    .save-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; border: 1px solid var(--border); }
+    .save-chip.saved { background: var(--sale-bg); color: var(--sale); border-color: var(--sale-bd); }
+    .save-chip.dirty { background: var(--other-bg); color: var(--other); border-color: var(--other-bd); }
+
+    /* Live Summary KPIs */
     .summary-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
     @media (min-width: 720px) { .summary-strip { grid-template-columns: repeat(4, 1fr); } }
     .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; box-shadow: var(--shadow); cursor: pointer; }
@@ -134,7 +141,7 @@
     .kpi.k-out { border-color: var(--other-bd); }
     .kpi.k-req { border-color: var(--gold-bd); background: linear-gradient(180deg, var(--gold-bg), var(--card)); }
 
-    /* Section Navigation Chips */
+    /* Section Nav */
     .nav-grid { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
     .nav-btn { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 12.5px; font-weight: 700; cursor: pointer; color: var(--muted); flex-shrink: 0; }
     .nav-btn .cnt { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--content); color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -152,10 +159,10 @@
     .b-card { background: var(--cardpay-bg); color: var(--cardpay); border-color: var(--cardpay-bd); }
     .b-gold { background: var(--gold-bg); color: var(--gold); border-color: var(--gold-bd); }
 
-    /* Entry Form Card */
+    /* Entry Form */
     .sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .sec-head h2 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-    .sec-tot { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .sec-tot { font-size: 13.5px; font-weight: 800; }
     .entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     @media (min-width: 680px) {
       .entry-grid.has-w { grid-template-columns: 1.2fr 1fr 1.6fr 0.85fr; align-items: end; }
@@ -169,7 +176,7 @@
     .live-hint { font-size: 12px; color: var(--muted); margin-top: 8px; min-height: 18px; }
     .live-hint.warn { color: var(--buy); font-weight: 700; }
 
-    /* Rows List */
+    /* Tables */
     .tbl-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; text-align: right; font-size: 13px; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
@@ -180,10 +187,10 @@
     .row-empty { padding: 26px 14px; text-align: center; color: var(--muted); font-size: 13px; }
     .row-acts { display: flex; gap: 5px; justify-content: flex-start; white-space: nowrap; }
 
-    /* Sheet Summary (Matches User's Exact Printed Sheet #0130!) */
+    /* Printed Sheet Layout */
     .sheet-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 760px) { .sheet-grid { grid-template-columns: 1fr 1fr; } }
-    .sheet-col { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .sheet-col { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
     .sheet-title { padding: 9px 12px; font-weight: 800; font-size: 13.5px; background: var(--content); border-bottom: 1px solid var(--border); }
     .sheet-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 13.5px; }
     .sheet-row:last-child { border-bottom: 0; }
@@ -200,10 +207,30 @@
     .diff-box.bad { background: var(--buy-bg); border-color: var(--buy-bd); color: var(--buy); }
     .diff-box.neutral { background: var(--content); color: var(--muted); font-weight: 600; }
 
-    /* Optional Reference Photo Drawer */
-    .ref-body { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .ref-img-wrap { overflow: auto; max-height: 360px; border: 1px solid var(--border); border-radius: 10px; background: var(--content); text-align: center; }
+    /* Backup & Archive Dashboard */
+    .backup-card { background: linear-gradient(180deg, var(--gold-bg), var(--card)); border: 1px solid var(--gold-bd); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .backup-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .cap-bar { height: 8px; border-radius: 999px; background: var(--content); border: 1px solid var(--border); overflow: hidden; }
+    .cap-fill { height: 100%; background: var(--gold-fill); border-radius: 999px; transition: width .25s; }
+    .period-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 720px) { .period-kpis { grid-template-columns: repeat(5, 1fr); } }
+    .p-kpi { background: var(--content); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .p-kpi small { display: block; font-size: 11px; color: var(--muted); }
+    .p-kpi strong { display: block; font-size: 15px; margin-top: 2px; }
+    .p-kpi span { display: block; font-size: 11px; color: var(--muted); }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .filter-bar select, .filter-bar input { padding: 7px 10px; font-size: 13px; min-height: 38px; }
+    .hist-item { padding: 11px 0; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .hist-item:last-child { border-bottom: 0; }
+    .hist-item.active-day { background: var(--gold-bg); margin: 0 -12px; padding: 11px 12px; border-radius: 10px; }
+
+    /* Optional Photo Drawer */
+    .ref-body { margin-top: 10px; }
+    .ref-img-wrap { overflow: auto; max-height: 360px; border: 1px solid var(--border); border-radius: 10px; background: var(--content); }
     .ref-img-wrap img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+    /* Backup Reminder Banner */
+    .remind-bar { background: var(--other-bg); border: 1px solid var(--other-bd); color: var(--other); border-radius: 11px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 
     /* Modal */
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 12px; }
@@ -213,10 +240,6 @@
     .modal-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
     pre.report { margin: 0; background: var(--content); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: inherit; font-size: 13px; line-height: 1.75; white-space: pre-wrap; }
 
-    /* History */
-    .hist-item { padding: 11px 0; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-    .hist-item:last-child { border-bottom: 0; }
-
     /* Toast */
     .toast-wrap { position: fixed; bottom: 16px; right: 16px; left: 16px; z-index: 80; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
     .toast { background: var(--text); color: var(--card); padding: 9px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700; box-shadow: var(--shadow); text-align: center; }
@@ -225,13 +248,14 @@
       .no-print { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
       .card, .kpi, .sheet-col { box-shadow: none !important; border-color: #ccc !important; }
-      #view-section { display: none !important; }
+      #view-section, #view-history { display: none !important; }
       #view-summary { display: block !important; }
     }
   </style>
 </head>
 <body>
-  <input id="refPhotoInput" type="file" accept="image/*" class="sr-file" style="position:fixed;left:-9999px;opacity:0;width:1px;height:1px" />
+  <input id="refPhotoInput" type="file" accept="image/*" class="sr-file" />
+  <input id="restoreInput" type="file" accept=".json,application/json,text/plain" class="sr-file" />
 
   <div class="container">
     <!-- Header -->
@@ -240,24 +264,34 @@
         <div class="brand">
           <div class="brand-icon">⚖</div>
           <div>
-            <h1>ميزان اليوم</h1>
-            <p>إدخال يدوي سريع وحساب فوري لورقة محل الذهب</p>
+            <h1>ميزان اليوم <span class="badge b-gold">سجل 365 يوم</span></h1>
+            <p>دفتر الذهب اليومي — حفظ سنوي كامل مع نسخة احتياطية واستعادة</p>
           </div>
         </div>
         <div class="actions">
           <button id="btnUndo" type="button" class="btn btn-sm" disabled>تراجع</button>
-          <button id="btnOpenReport" type="button" class="btn btn-sale btn-sm">إقفال اليوم / واتساب</button>
+          <button id="btnSaveTop" type="button" class="btn btn-primary btn-sm">حفظ اليوم</button>
+          <button id="btnOpenReport" type="button" class="btn btn-sale btn-sm">إقفال / واتساب</button>
           <button id="btnNewDayModal" type="button" class="btn btn-sm btn-danger">يوم جديد</button>
         </div>
       </div>
       <div class="meta-row">
-        <label>التاريخ <input id="metaDate" type="date" /></label>
-        <label>المحل / الموظف <input id="metaShop" type="text" placeholder="مثال: فرع السوق" style="width:130px" /></label>
-        <label>رقم الورقة <input id="metaSheetNo" type="text" placeholder="0130" style="width:76px" class="tabular" /></label>
+        <div class="meta-fields">
+          <label>التاريخ <input id="metaDate" type="date" /></label>
+          <label>المحل / الموظف <input id="metaShop" type="text" placeholder="مثال: فرع السوق" style="width:125px" /></label>
+          <label>رقم الورقة <input id="metaSheetNo" type="text" placeholder="0130" style="width:74px" class="tabular" /></label>
+        </div>
+        <span id="saveStatusChip" class="save-chip saved">جاهز لليوم الجديد</span>
       </div>
     </header>
 
-    <!-- Live Summary KPIs (Always Visible) -->
+    <!-- Backup Reminder Banner (shown automatically if ≥7 days since last backup and unsaved days exist) -->
+    <div id="backupReminder" class="remind-bar hidden no-print">
+      <span id="backupReminderText"></span>
+      <button id="btnQuickBackup" type="button" class="btn btn-sm btn-primary">حفظ نسخة احتياطية الآن</button>
+    </div>
+
+    <!-- Live Summary KPIs -->
     <section class="summary-strip" aria-label="ملخص اليوم">
       <div class="kpi k-sale" data-jump="sale">
         <div class="kpi-lbl"><span>المبيعات</span><span class="badge b-sale">بيع</span></div>
@@ -281,8 +315,8 @@
       </div>
     </section>
 
-    <!-- Section Switcher Tabs -->
-    <nav class="nav-grid no-print" id="navTabs" role="tablist">
+    <!-- Navigation Tabs -->
+    <nav class="nav-grid no-print" role="tablist">
       <button data-nav="sale" type="button" class="nav-btn active">المبيعات <span class="cnt" id="cnt-sale">0</span></button>
       <button data-nav="buy" type="button" class="nav-btn">المشتريات <span class="cnt" id="cnt-buy">0</span></button>
       <button data-nav="labor" type="button" class="nav-btn">الأجور <span class="cnt" id="cnt-labor">0</span></button>
@@ -290,11 +324,11 @@
       <button data-nav="worker" type="button" class="nav-btn">مصروفات عمال <span class="cnt" id="cnt-worker">0</span></button>
       <button data-nav="est" type="button" class="nav-btn">مصروفات المؤسسة <span class="cnt" id="cnt-est">0</span></button>
       <button data-nav="card" type="button" class="nav-btn">الشبكة <span class="cnt" id="cnt-card">0</span></button>
-      <button data-nav="summary" type="button" class="nav-btn">ملخص الورقة والمطابقة</button>
-      <button data-nav="history" type="button" class="nav-btn">السجل <span class="cnt" id="cnt-history">0</span></button>
+      <button data-nav="summary" type="button" class="nav-btn">ملخص اليوم والمطابقة</button>
+      <button data-nav="history" type="button" class="nav-btn">السجل السنوي والنسخ <span class="cnt" id="cnt-history">0</span></button>
     </nav>
 
-    <!-- VIEW: ACTIVE ENTRY SECTION (sale / buy / labor / other / worker / est / card) -->
+    <!-- VIEW 1: ACTIVE SECTION ENTRY -->
     <section id="view-section" class="card">
       <div class="sec-head">
         <h2>
@@ -334,25 +368,24 @@
       <div id="secEmpty" class="row-empty">لا توجد صفوف في هذا القسم بعد — أدخل أول مبلغ بالأعلى.</div>
     </section>
 
-    <!-- VIEW: FULL SHEET SUMMARY & DRAWER RECONCILIATION (EXACTLY MATCHES PAPER #0130) -->
+    <!-- VIEW 2: DAILY SUMMARY & DRAWER RECONCILIATION -->
     <section id="view-summary" class="card hidden" style="display:flex;flex-direction:column;gap:12px">
       <div class="sec-head" style="margin-bottom:0">
-        <h2>ملخص الورقة ومطابقة الرصيد</h2>
+        <h2>ملخص ورقة اليوم ومطابقة الرصيد</h2>
         <div class="actions no-print">
           <button id="btnCopyWaInline" type="button" class="btn btn-sale btn-sm">نسخ لواتساب</button>
-          <button id="btnCsvInline" type="button" class="btn btn-sm">تصدير Excel</button>
+          <button id="btnCsvDayInline" type="button" class="btn btn-sm">Excel اليوم</button>
           <button id="btnPrintInline" type="button" class="btn btn-sm">طباعة</button>
-          <button id="btnSaveSnapInline" type="button" class="btn btn-primary btn-sm">حفظ اليوم بالسجل</button>
+          <button id="btnSaveSnapInline" type="button" class="btn btn-primary btn-sm">حفظ في السجل</button>
         </div>
       </div>
 
       <div class="sheet-grid">
-        <!-- RIGHT SIDE OF PAPER: SALES + INCOMING + PREVIOUS BALANCE -->
         <div class="sheet-col">
           <div class="sheet-title">الجانب الأول (الوارد)</div>
           <div class="sheet-row">
             <div class="lbl"><strong>إجمالي المبيعات</strong><small id="sumSaleCnt">0 صف</small></div>
-            <div class="val tabular" style="color:var(--sale)"><span id="sumSaleAmt">0.00</span> ر.س<small id="sumSaleW">0.00 جرام</small></div>
+            <div class="val tabular" style="color:var(--sale)"><span id="sumSaleAmt">0</span> ر.س<small id="sumSaleW">0.00 جرام</small></div>
           </div>
           <div class="sheet-row">
             <div class="lbl"><strong>الواردات</strong><small>مبالغ إضافية واردة</small></div>
@@ -364,44 +397,43 @@
           </div>
           <div class="sheet-row total">
             <div class="lbl"><strong>المجموع (الوارد)</strong><small>المبيعات + الواردات + السابق</small></div>
-            <div class="val tabular" id="sumRightTotal">0.00 ر.س</div>
+            <div class="val tabular" id="sumRightTotal">0 ر.س</div>
           </div>
           <div class="sheet-row highlight">
             <div class="lbl"><strong>الرصيد المطلوب</strong><small>المجموع − (المشتريات + المصروفات + الشبكة)</small></div>
-            <div class="val tabular" style="color:var(--gold);font-size:16.5px" id="sumReqBal">0.00 ر.س</div>
+            <div class="val tabular" style="color:var(--gold);font-size:16.5px" id="sumReqBal">0 ر.س</div>
           </div>
         </div>
 
-        <!-- LEFT SIDE OF PAPER: PURCHASES + EXPENSES + CARD + ACTUAL BALANCE -->
         <div class="sheet-col">
           <div class="sheet-title">الجانب الثاني (الخارج)</div>
           <div class="sheet-row">
             <div class="lbl"><strong>إجمالي المشتريات</strong><small id="sumBuyCnt">0 صف</small></div>
-            <div class="val tabular" style="color:var(--buy)"><span id="sumBuyAmt">0.00</span> ر.س<small id="sumBuyW">0.00 جرام</small></div>
+            <div class="val tabular" style="color:var(--buy)"><span id="sumBuyAmt">0</span> ر.س<small id="sumBuyW">0.00 جرام</small></div>
           </div>
           <div class="sheet-row">
             <div class="lbl"><strong>أجور</strong><small id="sumLaborCnt">0 صف</small></div>
-            <div class="val tabular" id="sumLaborAmt">0.00 ر.س</div>
+            <div class="val tabular" id="sumLaborAmt">0 ر.س</div>
           </div>
           <div class="sheet-row">
             <div class="lbl"><strong>مصروفات أخرى</strong><small id="sumOtherCnt">0 صف</small></div>
-            <div class="val tabular" id="sumOtherAmt">0.00 ر.س</div>
+            <div class="val tabular" id="sumOtherAmt">0 ر.س</div>
           </div>
           <div class="sheet-row">
             <div class="lbl"><strong>مصروفات عمال</strong><small id="sumWorkerCnt">0 صف</small></div>
-            <div class="val tabular" id="sumWorkerAmt">0.00 ر.س</div>
+            <div class="val tabular" id="sumWorkerAmt">0 ر.س</div>
           </div>
           <div class="sheet-row">
             <div class="lbl"><strong>مصروفات مؤسسة</strong><small id="sumEstCnt">0 صف</small></div>
-            <div class="val tabular" id="sumEstAmt">0.00 ر.س</div>
+            <div class="val tabular" id="sumEstAmt">0 ر.س</div>
           </div>
           <div class="sheet-row">
             <div class="lbl"><strong>الشبكة</strong><small id="sumCardCnt">0 عملية</small></div>
-            <div class="val tabular" style="color:var(--cardpay)" id="sumCardAmt">0.00 ر.س</div>
+            <div class="val tabular" style="color:var(--cardpay)" id="sumCardAmt">0 ر.س</div>
           </div>
           <div class="sheet-row total">
             <div class="lbl"><strong>المجموع (الخارج)</strong><small>المشتريات + كافة المصروفات + الشبكة</small></div>
-            <div class="val tabular" id="sumLeftTotal">0.00 ر.س</div>
+            <div class="val tabular" id="sumLeftTotal">0 ر.س</div>
           </div>
           <div class="sheet-row highlight">
             <div class="lbl"><strong>الرصيد الموجود</strong><small>النقدية الفعلية في الصندوق</small></div>
@@ -410,28 +442,52 @@
         </div>
       </div>
 
-      <!-- Drawer Match Indicator -->
-      <div id="diffBox" class="diff-box neutral">أدخل «الرصيد السابق» و«الرصيد الموجود» لمطابقة الصندوق تلقائياً.</div>
+      <div id="diffBox" class="diff-box neutral">أدخل «الرصيد السابق» و«الرصيد الموجود» بالأعلى لمطابقة الصندوق تلقائياً.</div>
 
-      <!-- Gold Weight Summary -->
       <div class="card" style="box-shadow:none;background:var(--content);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px">
         <div>وزن المبيعات: <strong class="tabular" id="sumGoldSale">0.00 جم</strong></div>
         <div>وزن المشتريات: <strong class="tabular" id="sumGoldBuy">0.00 جم</strong></div>
         <div>صافي وزن الذهب الخارج: <strong class="tabular" id="sumGoldNet">0.00 جم</strong></div>
-        <div>صافي ربح/حركة اليوم (بدون السابق): <strong class="tabular" id="sumDayNet">0.00 ر.س</strong></div>
+        <div>صافي حركة اليوم (بدون السابق): <strong class="tabular" id="sumDayNet">0 ر.س</strong></div>
       </div>
     </section>
 
-    <!-- VIEW: HISTORY -->
-    <section id="view-history" class="card hidden">
-      <div class="sec-head">
-        <h2>سجل الأيام المحفوظة</h2>
-        <button id="btnSaveSnapHist" type="button" class="btn btn-primary btn-sm">حفظ إقفال اليوم الآن</button>
+    <!-- VIEW 3: 365-DAY ARCHIVE & BACKUP / RESTORE -->
+    <section id="view-history" class="card hidden" style="display:flex;flex-direction:column;gap:12px">
+      <!-- Backup & Capacity Card -->
+      <div class="backup-card">
+        <div class="backup-top">
+          <div>
+            <strong style="font-size:15px">النسخة الاحتياطية والسعة السنوية (365 يوم)</strong>
+            <div id="backupMetaText" style="font-size:12px;color:var(--muted);margin-top:2px"></div>
+          </div>
+          <span class="badge b-gold tabular" id="capBadge">0 / 365 يوم</span>
+        </div>
+        <div class="cap-bar"><div id="capFill" class="cap-fill" style="width:0%"></div></div>
+        <div class="actions">
+          <button id="btnDownloadBackup" type="button" class="btn btn-primary btn-sm">حفظ نسخة احتياطية (JSON)</button>
+          <button id="btnShareBackup" type="button" class="btn btn-gold btn-sm hidden">مشاركة النسخة (واتساب/درايف)</button>
+          <label for="restoreInput" class="btn btn-sm">استعادة نسخة احتياطية</label>
+          <button id="btnExportAllCsv" type="button" class="btn btn-sale btn-sm">تصدير كل الأيام (Excel)</button>
+          <button id="btnCopyPeriodWa" type="button" class="btn btn-sm">تقرير الشهر/السنة لواتساب</button>
+        </div>
       </div>
-      <div id="historyList"></div>
+
+      <!-- Month / Year Filter & Search -->
+      <div class="filter-bar">
+        <select id="histYearFilter" aria-label="تصفية بالسنة"></select>
+        <select id="histMonthFilter" aria-label="تصفية بالشهر"></select>
+        <input id="histSearch" type="search" placeholder="بحث بالتاريخ أو رقم الورقة أو الملاحظات..." style="flex:1;min-width:180px" />
+      </div>
+
+      <!-- Filtered Period Totals -->
+      <div class="period-kpis" id="periodKpis"></div>
+
+      <!-- Saved Days List -->
+      <div style="border-top:1px solid var(--border);padding-top:4px" id="historyList"></div>
     </section>
 
-    <!-- Optional Reference Photo Viewer (Collapsed by default, NO AI) -->
+    <!-- Optional Reference Photo Viewer -->
     <section class="card no-print">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <span style="font-size:13px;font-weight:700;color:var(--muted)">عرض صورة الورقة أمامك أثناء الإدخال (اختياري)</span>
@@ -458,32 +514,54 @@
       <div class="modal-ftr">
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button id="btnCopyWaModal" type="button" class="btn btn-sale">نسخ لواتساب</button>
-          <button id="btnCsvModal" type="button" class="btn">تصدير Excel</button>
+          <button id="btnCsvModal" type="button" class="btn">Excel اليوم</button>
           <button id="btnPrintModal" type="button" class="btn">طباعة</button>
         </div>
-        <button id="btnSaveSnapModal" type="button" class="btn btn-primary">حفظ بالسجل</button>
+        <button id="btnSaveSnapModal" type="button" class="btn btn-primary">حفظ في السجل</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: New Day (with balance carry-over!) -->
+  <!-- MODAL: New Day -->
   <div id="newDayModal" class="modal-bg hidden">
-    <div class="modal" style="max-width:440px">
+    <div class="modal" style="max-width:450px">
       <div class="modal-hdr"><strong>بدء يوم جديد</strong><button data-close="newDayModal" type="button" class="btn btn-sm">✕</button></div>
       <div class="modal-body">
-        <p style="margin:0;font-size:13.5px">هل تريد مسح صفوف اليوم الحالي وبدء ورقة جديدة؟</p>
+        <p style="margin:0;font-size:13.5px">هل تريد فتح ورقة يوم جديد؟</p>
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;padding:9px 10px;border-radius:10px;background:var(--gold-bg);border:1px solid var(--gold-bd);cursor:pointer">
           <input id="chkSaveBeforeNew" type="checkbox" checked />
-          <span>حفظ نسخة من اليوم الحالي في <b>السجل</b> قبل المسح</span>
+          <span>حفظ / تحديث اليوم الحالي في <b>السجل السنوي</b> قبل الفتح</span>
         </label>
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;padding:9px 10px;border-radius:10px;background:var(--content);border:1px solid var(--border);cursor:pointer">
           <input id="chkCarryBal" type="checkbox" checked />
           <span>نقل الرصيد الموجود/المطلوب كـ <b>«الرصيد السابق»</b> لليوم الجديد</span>
         </label>
+        <label class="field" style="margin-top:2px">
+          <span>تاريخ اليوم الجديد</span>
+          <input id="newDayDate" type="date" />
+        </label>
       </div>
       <div class="modal-ftr">
         <button data-close="newDayModal" type="button" class="btn">إلغاء</button>
-        <button id="btnConfirmNewDay" type="button" class="btn btn-primary">بدء يوم جديد</button>
+        <button id="btnConfirmNewDay" type="button" class="btn btn-primary">فتح اليوم الجديد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Restore Backup Confirm -->
+  <div id="restoreModal" class="modal-bg hidden">
+    <div class="modal" style="max-width:460px">
+      <div class="modal-hdr"><strong>استعادة نسخة احتياطية</strong><button data-close="restoreModal" type="button" class="btn btn-sm">✕</button></div>
+      <div class="modal-body">
+        <div id="restoreSummary" style="font-size:13.5px;line-height:1.6"></div>
+        <p style="margin:0;font-size:12.5px;color:var(--muted)">اختر طريقة الاستعادة:</p>
+      </div>
+      <div class="modal-ftr">
+        <button data-close="restoreModal" type="button" class="btn">إلغاء</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button id="btnRestoreMerge" type="button" class="btn btn-gold">دمج بدون تكرار</button>
+          <button id="btnRestoreReplace" type="button" class="btn btn-danger">استبدال الكل</button>
+        </div>
       </div>
     </div>
   </div>
@@ -493,15 +571,22 @@
   <script>
   (() => {
     'use strict';
-    const SK = 'mizan_manual_v4', HK = 'mizan_manual_hist_v4';
+    const SK = 'mizan_manual_v5', HK = 'mizan_manual_hist_v5', BK_META = 'mizan_backup_meta_v5';
+    const OLD_SK = 'mizan_manual_v4', OLD_HK = 'mizan_manual_hist_v4';
+    const MAX_DAYS = 365;
+    const MONTHS_AR = {
+      '01':'يناير','02':'فبراير','03':'مارس','04':'أبريل','05':'مايو','06':'يونيو',
+      '07':'يوليو','08':'أغسطس','09':'سبتمبر','10':'أكتوبر','11':'نوفمبر','12':'ديسمبر'
+    };
+
     const SECTIONS = {
-      sale:   { label: 'المبيعات',        title: 'إدخال المبيعات',        badge: 'b-sale',   hasW: true,  sign:  1, phAmt: 'مثال: 2000', phNote: 'مثال: نص طقم، غوايش، دبلة...' },
-      buy:    { label: 'المشتريات',       title: 'إدخال المشتريات / الكسر', badge: 'b-buy',    hasW: true,  sign: -1, phAmt: 'مثال: 370',  phNote: 'مثال: دبلة مبروم، خاتم، كسر...' },
-      labor:  { label: 'الأجور',          title: 'إدخال الأجور',          badge: 'b-labor',  hasW: false, sign: -1, phAmt: 'مثال: 680',  phNote: 'مثال: أجور صياغة، سلاسل...' },
-      other:  { label: 'مصروفات أخرى',    title: 'إدخال مصروفات أخرى',    badge: 'b-other',  hasW: false, sign: -1, phAmt: 'مثال: 105',  phNote: 'مثال: مفاتيح، يومية، ضيافة...' },
-      worker: { label: 'مصروفات عمال',    title: 'إدخال مصروفات عمال',    badge: 'b-worker', hasW: false, sign: -1, phAmt: 'مثال: 500',  phNote: 'مثال: سلفة، راتب...' },
-      est:    { label: 'مصروفات المؤسسة', title: 'إدخال مصروفات المؤسسة', badge: 'b-est',    hasW: false, sign: -1, phAmt: 'مثال: 1400', phNote: 'مثال: أغراض، صرف فكة، إيجار...' },
-      card:   { label: 'الشبكة',          title: 'إدخال الشبكة (مدى)',    badge: 'b-card',   hasW: false, sign: -1, phAmt: 'مثال: 6700', phNote: 'مثال: إجمالي جهاز مدى، دفعة...' }
+      sale:   { label: 'المبيعات',        title: 'إدخال المبيعات',         badge: 'b-sale',   hasW: true,  phAmt: 'مثال: 2000', phNote: 'مثال: نص طقم، غوايش، دبلة...' },
+      buy:    { label: 'المشتريات',       title: 'إدخال المشتريات / الكسر', badge: 'b-buy',    hasW: true,  phAmt: 'مثال: 370',  phNote: 'مثال: دبلة مبروم، خاتم، كسر...' },
+      labor:  { label: 'الأجور',          title: 'إدخال الأجور',           badge: 'b-labor',  hasW: false, phAmt: 'مثال: 680',  phNote: 'مثال: أجور صياغة، سلاسل...' },
+      other:  { label: 'مصروفات أخرى',    title: 'إدخال مصروفات أخرى',     badge: 'b-other',  hasW: false, phAmt: 'مثال: 105',  phNote: 'مثال: مفاتيح، يومية، ضيافة...' },
+      worker: { label: 'مصروفات عمال',    title: 'إدخال مصروفات عمال',     badge: 'b-worker', hasW: false, phAmt: 'مثال: 500',  phNote: 'مثال: سلفة، راتب...' },
+      est:    { label: 'مصروفات المؤسسة', title: 'إدخال مصروفات المؤسسة',  badge: 'b-est',    hasW: false, phAmt: 'مثال: 1400', phNote: 'مثال: أغراض، صرف فكة، إيجار...' },
+      card:   { label: 'الشبكة',          title: 'إدخال الشبكة (مدى)',     badge: 'b-card',   hasW: false, phAmt: 'مثال: 6700', phNote: 'مثال: إجمالي جهاز مدى، دفعة...' }
     };
     const SEC_KEYS = Object.keys(SECTIONS);
 
@@ -522,67 +607,147 @@
       return Math.abs(val - Math.round(val)) < 0.005 ? fmt(val, 0) : fmt(val, 2);
     };
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    const uid = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const uid = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
-
+    const nextDay = (iso) => {
+      const d = new Date((iso || today()) + 'T12:00:00Z');
+      d.setUTCDate(d.getUTCDate() + 1);
+      return d.toISOString().slice(0, 10);
+    };
     const emptyRows = () => ({ sale: [], buy: [], labor: [], other: [], worker: [], est: [], card: [] });
+
     let state = {
+      recordId: null, dirty: false,
       date: today(), shop: '', sheetNo: '',
       incoming: '', prevBal: '', actualBal: '',
       rows: emptyRows()
     };
     let hist = [];
+    let backupMeta = { lastBackupAt: null, lastBackupCount: 0 };
     let undoStack = [];
     let activeNav = 'sale';
-    let editCtx = null; // { sec, id }
+    let editCtx = null;
+    let histYear = 'all', histMonth = 'all', histQuery = '';
+    let pendingRestore = null;
 
     const $ = id => document.getElementById(id);
     const toast = msg => {
       const el = document.createElement('div');
       el.className = 'toast'; el.textContent = msg;
       $('toastWrap').appendChild(el);
-      setTimeout(() => el.remove(), 2200);
-    };
-    const save = () => { try { localStorage.setItem(SK, JSON.stringify(state)); } catch (_) {} };
-    const load = () => {
-      try {
-        const s = JSON.parse(localStorage.getItem(SK));
-        if (s && s.rows) {
-          state = { ...state, ...s, rows: { ...emptyRows(), ...s.rows } };
-        }
-      } catch (_) {}
-      try {
-        const h = JSON.parse(localStorage.getItem(HK));
-        if (Array.isArray(h)) hist = h;
-      } catch (_) {}
-    };
-    const pushUndo = () => {
-      undoStack.push(JSON.stringify(state.rows));
-      if (undoStack.length > 25) undoStack.shift();
-      $('btnUndo').disabled = undoStack.length === 0;
+      setTimeout(() => el.remove(), 2400);
     };
 
-    function calcTotals() {
+    function sortAndCapHist() {
+      hist.sort((a, b) => {
+        const dc = String(b.date || '').localeCompare(String(a.date || ''));
+        if (dc !== 0) return dc;
+        return String(b.sheetNo || '').localeCompare(String(a.sheetNo || ''));
+      });
+      if (hist.length > MAX_DAYS) hist = hist.slice(0, MAX_DAYS);
+    }
+
+    const saveState = (markDirty = true) => {
+      if (markDirty) state.dirty = true;
+      try { localStorage.setItem(SK, JSON.stringify(state)); }
+      catch (_) { toast('تحذير: مساحة المتصفح ممتلئة — احفظ نسخة احتياطية فوراً'); }
+    };
+    const saveHist = () => {
+      sortAndCapHist();
+      try { localStorage.setItem(HK, JSON.stringify(hist)); return true; }
+      catch (_) { toast('تعذر الحفظ — مساحة المتصفح ممتلئة، صدّر نسخة احتياطية'); return false; }
+    };
+    const saveBackupMeta = () => { try { localStorage.setItem(BK_META, JSON.stringify(backupMeta)); } catch (_) {} };
+
+    function normalizeRowsObj(rows) {
+      const out = emptyRows();
+      if (!rows || typeof rows !== 'object') return out;
+      for (const k of SEC_KEYS) {
+        out[k] = Array.isArray(rows[k]) ? rows[k].map(r => ({
+          id: r.id || uid(),
+          amount: parseNum(r.amount),
+          weight: SECTIONS[k].hasW ? parseNum(r.weight) : 0,
+          note: String(r.note || '').trim()
+        })).filter(r => r.amount > 0 || r.weight > 0) : [];
+      }
+      return out;
+    }
+
+    function calcFor(dayObj) {
+      const rows = dayObj.rows || emptyRows();
       const t = {};
       for (const k of SEC_KEYS) {
-        const list = state.rows[k] || [];
+        const list = rows[k] || [];
         t[k] = {
           count: list.length,
           amt: list.reduce((s, r) => s + (+r.amount || 0), 0),
           w: list.reduce((s, r) => s + (+r.weight || 0), 0)
         };
       }
-      const incoming = parseNum(state.incoming);
-      const prevBal = parseNum(state.prevBal);
-      const actualBal = parseNum(state.actualBal);
+      const incoming = parseNum(dayObj.incoming);
+      const prevBal = parseNum(dayObj.prevBal);
+      const actualBal = parseNum(dayObj.actualBal);
       const allOutNoBuy = t.labor.amt + t.other.amt + t.worker.amt + t.est.amt + t.card.amt;
       const rightTotal = t.sale.amt + incoming + prevBal;
       const leftTotal = t.buy.amt + allOutNoBuy;
       const reqBal = rightTotal - leftTotal;
       const dayNet = (t.sale.amt + incoming) - leftTotal;
       const netGold = t.sale.w - t.buy.w;
-      return { t, incoming, prevBal, actualBal, allOutNoBuy, rightTotal, leftTotal, reqBal, dayNet, netGold };
+      const rowCount = SEC_KEYS.reduce((s, k) => s + t[k].count, 0);
+      return { t, incoming, prevBal, actualBal, allOutNoBuy, rightTotal, leftTotal, reqBal, dayNet, netGold, rowCount };
     }
+
+    function loadAll() {
+      // Seamless migration from v4 if present
+      try {
+        const raw = localStorage.getItem(SK) || localStorage.getItem(OLD_SK);
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (s && s.rows) state = { ...state, ...s, rows: normalizeRowsObj(s.rows) };
+        }
+      } catch (_) {}
+      try {
+        const hRaw = localStorage.getItem(HK) || localStorage.getItem(OLD_HK);
+        if (hRaw) {
+          const arr = JSON.parse(hRaw);
+          if (Array.isArray(arr)) {
+            hist = arr.map(h => {
+              const rows = normalizeRowsObj(h.rows);
+              const c = calcFor({ ...h, rows });
+              return {
+                id: h.id || uid(),
+                date: h.date || today(),
+                shop: h.shop || '',
+                sheetNo: h.sheetNo || '',
+                incoming: h.incoming || '',
+                prevBal: h.prevBal || '',
+                actualBal: h.actualBal || '',
+                updatedAt: h.updatedAt || h.savedAt || new Date().toISOString(),
+                saleAmt: c.t.sale.amt, saleW: c.t.sale.w,
+                buyAmt: c.t.buy.amt, buyW: c.t.buy.w,
+                laborAmt: c.t.labor.amt, otherAmt: c.t.other.amt,
+                workerAmt: c.t.worker.amt, estAmt: c.t.est.amt, cardAmt: c.t.card.amt,
+                allOutNoBuy: c.allOutNoBuy, reqBal: c.reqBal, dayNet: c.dayNet, netGold: c.netGold,
+                rows
+              };
+            });
+            sortAndCapHist();
+          }
+        }
+      } catch (_) {}
+      try {
+        const b = JSON.parse(localStorage.getItem(BK_META));
+        if (b && typeof b === 'object') backupMeta = { ...backupMeta, ...b };
+      } catch (_) {}
+      // Request persistent browser storage so mobile OS won't evict saved days
+      try { navigator.storage?.persist?.(); } catch (_) {}
+    }
+
+    const pushUndo = () => {
+      undoStack.push(JSON.stringify(state.rows));
+      if (undoStack.length > 25) undoStack.shift();
+      $('btnUndo').disabled = undoStack.length === 0;
+    };
 
     function priceFlag(sec, amount, weight) {
       if (!SECTIONS[sec].hasW || amount <= 0 || weight <= 0) return '';
@@ -592,13 +757,83 @@
       return '';
     }
 
-    function renderAll() {
-      const c = calcTotals();
+    // Smart Upsert into 365-day Archive (ZERO duplicates on edit!)
+    function saveCurrentDayToHistory(silent = false) {
+      const c = calcFor(state);
+      if (c.rowCount === 0 && !c.prevBal && !c.actualBal && !c.incoming) {
+        if (!silent) toast('لا توجد بيانات لحفظها');
+        return false;
+      }
 
-      // Header meta
+      // Match existing record by recordId, OR by exact (date + sheetNo)
+      let idx = -1;
+      if (state.recordId) idx = hist.findIndex(h => h.id === state.recordId);
+      if (idx === -1) {
+        idx = hist.findIndex(h => h.date === state.date && String(h.sheetNo || '') === String(state.sheetNo || ''));
+      }
+
+      const id = idx >= 0 ? hist[idx].id : (state.recordId || uid());
+      const snap = {
+        id,
+        date: state.date,
+        shop: state.shop || '',
+        sheetNo: state.sheetNo || '',
+        incoming: state.incoming || '',
+        prevBal: state.prevBal || '',
+        actualBal: state.actualBal || '',
+        updatedAt: new Date().toISOString(),
+        saleAmt: c.t.sale.amt, saleW: c.t.sale.w,
+        buyAmt: c.t.buy.amt, buyW: c.t.buy.w,
+        laborAmt: c.t.labor.amt, otherAmt: c.t.other.amt,
+        workerAmt: c.t.worker.amt, estAmt: c.t.est.amt, cardAmt: c.t.card.amt,
+        allOutNoBuy: c.allOutNoBuy, reqBal: c.reqBal, dayNet: c.dayNet, netGold: c.netGold,
+        rows: JSON.parse(JSON.stringify(state.rows))
+      };
+
+      const isUpdate = idx >= 0;
+      if (isUpdate) hist[idx] = snap;
+      else hist.unshift(snap);
+
+      state.recordId = id;
+      state.dirty = false;
+      const ok = saveHist();
+      saveState(false);
+      renderAll();
+      if (!silent && ok) {
+        toast(isUpdate ? `تم تحديث يوم ${state.date} في السجل ✓` : `تم حفظ يوم ${state.date} في السجل ✓`);
+      }
+      return ok;
+    }
+
+    function renderAll() {
+      const c = calcFor(state);
+
+      // Header meta & save status chip
       $('metaDate').value = state.date;
       if (document.activeElement !== $('metaShop')) $('metaShop').value = state.shop || '';
       if (document.activeElement !== $('metaSheetNo')) $('metaSheetNo').value = state.sheetNo || '';
+
+      const chip = $('saveStatusChip');
+      if (c.rowCount === 0 && !c.prevBal && !c.actualBal) {
+        chip.className = 'save-chip saved'; chip.textContent = 'ورقة جديدة';
+      } else if (state.dirty) {
+        chip.className = 'save-chip dirty'; chip.textContent = '● تعديلات غير محفوظة بالسجل';
+      } else {
+        chip.className = 'save-chip saved'; chip.textContent = '✓ محفوظ في السجل';
+      }
+
+      // Backup reminder check
+      const rem = $('backupReminder');
+      const daysSince = backupMeta.lastBackupAt ? (Date.now() - new Date(backupMeta.lastBackupAt).getTime()) / 86400000 : 999;
+      const unsavedNewDays = hist.length - (backupMeta.lastBackupCount || 0);
+      if (hist.length >= 3 && (daysSince >= 7 || unsavedNewDays >= 7 || !backupMeta.lastBackupAt)) {
+        rem.classList.remove('hidden');
+        $('backupReminderText').textContent = !backupMeta.lastBackupAt
+          ? `لديك ${hist.length} أيام محفوظة بدون نسخة احتياطية — احفظ نسخة احتياطية لحماية بياناتك.`
+          : `مرّ وقت منذ آخر نسخة احتياطية (محفوظ حالياً ${hist.length} يوم) — يُنصح بتحديث النسخة.`;
+      } else {
+        rem.classList.add('hidden');
+      }
 
       // Top KPIs
       $('kpiSaleAmt').innerHTML = `${fmtMoney(c.t.sale.amt)} <small>ر.س</small>`;
@@ -635,8 +870,7 @@
         ? `الإجمالي: ${fmtMoney(tot.amt)} ر.س  |  ${fmt(tot.w)} جم`
         : `الإجمالي: ${fmtMoney(tot.amt)} ر.س`;
 
-      const form = $('entryForm');
-      form.className = `entry-grid ${cfg.hasW ? 'has-w' : 'no-w'}`;
+      $('entryForm').className = `entry-grid ${cfg.hasW ? 'has-w' : 'no-w'}`;
       $('weightField').classList.toggle('hidden', !cfg.hasW);
       $('inAmount').placeholder = cfg.phAmt;
       $('inNote').placeholder = cfg.phNote;
@@ -648,7 +882,7 @@
       $('secEmpty').classList.toggle('hidden', rows.length > 0);
 
       if (cfg.hasW) {
-        $('secThead').innerHTML = `<tr><th style="width:42px">#</th><th>المبلغ (ر.س)</th><th>الوزن (جم)</th><th>سعر/جم</th><th>التفاصيل</th><th style="width:105px">إجراء</th></tr>`;
+        $('secThead').innerHTML = `<tr><th style="width:40px">#</th><th>المبلغ (ر.س)</th><th>الوزن (جم)</th><th>سعر/جم</th><th>التفاصيل</th><th style="width:104px">إجراء</th></tr>`;
         $('secTbody').innerHTML = rows.map((r, i) => {
           const ppg = r.weight > 0 && r.amount > 0 ? r.amount / r.weight : 0;
           const fl = priceFlag(sec, r.amount, r.weight);
@@ -666,7 +900,7 @@
           ? `<tr><th>${rows.length}</th><th class="tabular">${fmtMoney(tot.amt)} ر.س</th><th class="tabular">${fmt(tot.w)} جم</th><th class="tabular">${tot.w > 0 ? fmt(tot.amt / tot.w, 0) : '—'}</th><th colspan="2">المجموع</th></tr>`
           : '';
       } else {
-        $('secThead').innerHTML = `<tr><th style="width:42px">#</th><th>المبلغ (ر.س)</th><th>التفاصيل / البيان</th><th style="width:105px">إجراء</th></tr>`;
+        $('secThead').innerHTML = `<tr><th style="width:40px">#</th><th>المبلغ (ر.س)</th><th>التفاصيل / البيان</th><th style="width:104px">إجراء</th></tr>`;
         $('secTbody').innerHTML = rows.map((r, i) => {
           const isEd = editCtx && editCtx.id === r.id;
           return `<tr data-id="${r.id}" class="${isEd ? 'editing' : ''}">
@@ -724,7 +958,6 @@
       $('sumRightTotal').textContent = `${fmtMoney(c.rightTotal)} ر.س`;
       $('sumLeftTotal').textContent = `${fmtMoney(c.leftTotal)} ر.س`;
       $('sumReqBal').textContent = `${fmtMoney(c.reqBal)} ر.س`;
-
       $('sumGoldSale').textContent = `${fmt(c.t.sale.w)} جم`;
       $('sumGoldBuy').textContent = `${fmt(c.t.buy.w)} جم`;
       $('sumGoldNet').textContent = `${fmt(c.netGold)} جم`;
@@ -747,32 +980,240 @@
       }
     }
 
+    function getFilteredHistory() {
+      const ql = toEn(histQuery).trim().toLowerCase();
+      return hist.filter(h => {
+        const y = String(h.date || '').slice(0, 4);
+        const m = String(h.date || '').slice(5, 7);
+        if (histYear !== 'all' && y !== histYear) return false;
+        if (histMonth !== 'all' && m !== histMonth) return false;
+        if (ql) {
+          const notes = SEC_KEYS.map(k => (h.rows?.[k] || []).map(r => r.note || '').join(' ')).join(' ');
+          const hay = `${h.date} ${h.sheetNo || ''} ${h.shop || ''} ${notes}`.toLowerCase();
+          if (!hay.includes(ql)) return false;
+        }
+        return true;
+      });
+    }
+
     function renderHistory() {
+      // Capacity bar & last backup info
+      const pct = Math.min(100, (hist.length / MAX_DAYS) * 100);
+      $('capBadge').textContent = `${hist.length} / ${MAX_DAYS} يوم`;
+      $('capFill').style.width = `${pct}%`;
+      const sizeKB = (new Blob([localStorage.getItem(HK) || '']).size / 1024).toFixed(1);
+      const lastStr = backupMeta.lastBackupAt
+        ? `آخر نسخة احتياطية: ${backupMeta.lastBackupAt.slice(0, 10)}`
+        : 'لم يتم حفظ نسخة احتياطية بعد';
+      $('backupMetaText').textContent = `${lastStr} • المساحة المستخدمة: ${sizeKB} KB`;
+
+      // Show native mobile share button when supported
+      $('btnShareBackup').classList.toggle('hidden', !(navigator.canShare && typeof File !== 'undefined'));
+
+      // Populate year/month filters
+      const years = [...new Set(hist.map(h => String(h.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+      if (histYear !== 'all' && !years.includes(histYear)) histYear = 'all';
+      $('histYearFilter').innerHTML = `<option value="all">كل السنوات</option>` + years.map(y => `<option value="${y}" ${histYear === y ? 'selected' : ''}>${y}</option>`).join('');
+
+      const months = [...new Set(hist.filter(h => histYear === 'all' || String(h.date || '').slice(0, 4) === histYear).map(h => String(h.date || '').slice(5, 7)).filter(Boolean))].sort().reverse();
+      if (histMonth !== 'all' && !months.includes(histMonth)) histMonth = 'all';
+      $('histMonthFilter').innerHTML = `<option value="all">كل الشهور (${hist.length} يوم)</option>` + months.map(m => `<option value="${m}" ${histMonth === m ? 'selected' : ''}>${MONTHS_AR[m] || m} (${m})</option>`).join('');
+
+      const list = getFilteredHistory();
+
+      // Period summary totals
+      let sA = 0, sW = 0, bA = 0, bW = 0, outA = 0, laborA = 0, estA = 0, otherA = 0, workerA = 0, cardA = 0, netA = 0;
+      for (const h of list) {
+        const c = calcFor(h);
+        sA += c.t.sale.amt; sW += c.t.sale.w;
+        bA += c.t.buy.amt; bW += c.t.buy.w;
+        laborA += c.t.labor.amt; otherA += c.t.other.amt; workerA += c.t.worker.amt; estA += c.t.est.amt; cardA += c.t.card.amt;
+        outA += c.allOutNoBuy; netA += c.dayNet;
+      }
+      $('periodKpis').innerHTML = `
+        <div class="p-kpi"><small>عدد الأيام</small><strong class="tabular">${list.length} يوم</strong><span>صافي ذهب: ${fmt(sW - bW)} جم</span></div>
+        <div class="p-kpi"><small>إجمالي المبيعات</small><strong class="tabular" style="color:var(--sale)">${fmtMoney(sA)} ر.س</strong><span class="tabular">${fmt(sW)} جم</span></div>
+        <div class="p-kpi"><small>إجمالي المشتريات</small><strong class="tabular" style="color:var(--buy)">${fmtMoney(bA)} ر.س</strong><span class="tabular">${fmt(bW)} جم</span></div>
+        <div class="p-kpi"><small>مصروفات + شبكة</small><strong class="tabular" style="color:var(--other)">${fmtMoney(outA)} ر.س</strong><span class="tabular">أجور ${fmtMoney(laborA)} • شبكة ${fmtMoney(cardA)}</span></div>
+        <div class="p-kpi"><small>صافي حركة الفترة</small><strong class="tabular" style="color:var(--gold)">${fmtMoney(netA)} ر.س</strong><span class="tabular">مؤسسة ${fmtMoney(estA)} • أخرى ${fmtMoney(otherA)}</span></div>`;
+
       const box = $('historyList');
-      if (!hist.length) {
-        box.innerHTML = `<div class="row-empty">لا توجد أيام محفوظة بعد. اضغط «حفظ إقفال اليوم» لحفظ نسخة من ورقة اليوم.</div>`;
+      if (!list.length) {
+        box.innerHTML = `<div class="row-empty">${hist.length ? 'لا توجد أيام مطابقة للبحث أو الشهر المحدد.' : 'لا توجد أيام محفوظة بعد — اضغط «حفظ اليوم» بالأعلى لحفظ أول يوم في السجل السنوي.'}</div>`;
         return;
       }
-      box.innerHTML = hist.map(h => `
-        <div class="hist-item">
-          <div>
-            <b class="tabular">${esc(h.date)}</b>
-            ${h.sheetNo ? `<span class="badge b-gold tabular">#${esc(h.sheetNo)}</span>` : ''}
-            ${h.shop ? `<span style="font-size:12px;color:var(--muted)"> — ${esc(h.shop)}</span>` : ''}
-            <div style="font-size:12px;color:var(--muted);margin-top:3px" class="tabular">
-              المبيعات: ${fmtMoney(h.saleAmt)} (${fmt(h.saleW)} جم) • المشتريات: ${fmtMoney(h.buyAmt)} (${fmt(h.buyW)} جم) • المطلوب: <b>${fmtMoney(h.reqBal)} ر.س</b>
+      box.innerHTML = list.map(h => {
+        const c = calcFor(h);
+        const isCurrent = state.recordId === h.id;
+        return `
+          <div class="hist-item ${isCurrent ? 'active-day' : ''}">
+            <div style="min-width:0">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <b class="tabular">${esc(h.date)}</b>
+                ${h.sheetNo ? `<span class="badge b-gold tabular">#${esc(h.sheetNo)}</span>` : ''}
+                ${isCurrent ? `<span class="badge b-sale">مفتوح الآن</span>` : ''}
+                ${h.shop ? `<span style="font-size:12px;color:var(--muted)">${esc(h.shop)}</span>` : ''}
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:3px" class="tabular">
+                مبيع: <b style="color:var(--sale)">${fmtMoney(c.t.sale.amt)}</b> (${fmt(c.t.sale.w)} جم) •
+                شراء: <b style="color:var(--buy)">${fmtMoney(c.t.buy.amt)}</b> (${fmt(c.t.buy.w)} جم) •
+                خارج: ${fmtMoney(c.allOutNoBuy)} •
+                المطلوب: <b>${fmtMoney(c.reqBal)} ر.س</b>
+              </div>
             </div>
-          </div>
-          <div class="row-acts">
-            <button data-hload="${h.id}" type="button" class="btn btn-sm">فتح</button>
-            <button data-hdel="${h.id}" type="button" class="btn btn-sm btn-danger">حذف</button>
-          </div>
-        </div>
-      `).join('');
+            <div class="row-acts">
+              <button data-hload="${h.id}" type="button" class="btn btn-sm btn-gold">فتح وتعديل</button>
+              <button data-hdel="${h.id}" type="button" class="btn btn-sm btn-danger">حذف</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ============================================================
+    // BACKUP & RESTORE (JSON) + FULL-YEAR EXCEL (CSV)
+    // ============================================================
+    function buildBackupPayload() {
+      return {
+        app: 'mizan-alyawm',
+        version: 5,
+        exportedAt: new Date().toISOString(),
+        daysCount: hist.length,
+        currentDay: state,
+        history: hist
+      };
+    }
+
+    function downloadBackup() {
+      // Save current day into history first if non-empty? Ask? Better: include both currentDay + history cleanly!
+      const json = JSON.stringify(buildBackupPayload(), null, 2);
+      const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+      const fname = `mizan-backup-${today()}.json`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      backupMeta = { lastBackupAt: new Date().toISOString(), lastBackupCount: hist.length };
+      saveBackupMeta();
+      renderAll();
+      toast(`تم تنزيل النسخة الاحتياطية (${fname}) ✓`);
+    }
+
+    async function shareBackup() {
+      try {
+        const json = JSON.stringify(buildBackupPayload(), null, 2);
+        const fname = `mizan-backup-${today()}.json`;
+        const file = new File([json], fname, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: 'نسخة احتياطية — ميزان اليوم', text: `نسخة احتياطية (${hist.length} يوم) بتاريخ ${today()}`, files: [file] });
+          backupMeta = { lastBackupAt: new Date().toISOString(), lastBackupCount: hist.length };
+          saveBackupMeta(); renderAll();
+          toast('تمت مشاركة النسخة الاحتياطية ✓');
+        } else {
+          downloadBackup();
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') downloadBackup();
+      }
+    }
+
+    function applyRestore(mode) {
+      if (!pendingRestore) return;
+      const incomingHist = Array.isArray(pendingRestore.history) ? pendingRestore.history : [];
+      const cleaned = incomingHist.map(h => {
+        const rows = normalizeRowsObj(h.rows);
+        const c = calcFor({ ...h, rows });
+        return {
+          id: h.id || uid(), date: h.date || today(), shop: h.shop || '', sheetNo: h.sheetNo || '',
+          incoming: h.incoming || '', prevBal: h.prevBal || '', actualBal: h.actualBal || '',
+          updatedAt: h.updatedAt || new Date().toISOString(),
+          saleAmt: c.t.sale.amt, saleW: c.t.sale.w, buyAmt: c.t.buy.amt, buyW: c.t.buy.w,
+          laborAmt: c.t.labor.amt, otherAmt: c.t.other.amt, workerAmt: c.t.worker.amt,
+          estAmt: c.t.est.amt, cardAmt: c.t.card.amt, allOutNoBuy: c.allOutNoBuy,
+          reqBal: c.reqBal, dayNet: c.dayNet, netGold: c.netGold, rows
+        };
+      });
+
+      if (mode === 'replace') {
+        hist = cleaned;
+        if (pendingRestore.currentDay && pendingRestore.currentDay.rows) {
+          state = { ...state, ...pendingRestore.currentDay, rows: normalizeRowsObj(pendingRestore.currentDay.rows) };
+          saveState(false);
+        }
+        toast(`تم استبدال السجل واستعادة ${hist.length} يوم ✓`);
+      } else {
+        // Smart merge by id OR (date + sheetNo) — keeps newer updatedAt
+        let added = 0, updated = 0;
+        for (const inc of cleaned) {
+          let idx = hist.findIndex(x => x.id === inc.id);
+          if (idx === -1) idx = hist.findIndex(x => x.date === inc.date && String(x.sheetNo || '') === String(inc.sheetNo || ''));
+          if (idx === -1) { hist.push(inc); added++; }
+          else if (String(inc.updatedAt) > String(hist[idx].updatedAt || '')) { hist[idx] = inc; updated++; }
+        }
+        toast(`تم الدمج: +${added} يوم جديد، وتحديث ${updated} يوم ✓`);
+      }
+      saveHist();
+      pendingRestore = null;
+      $('restoreModal').classList.add('hidden');
+      renderAll();
+    }
+
+    function exportCsvDay() {
+      const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [['التاريخ','رقم الورقة','القسم','المبلغ (ر.س)','الوزن (جم)','التفاصيل'].map(q).join(',')];
+      for (const k of SEC_KEYS) {
+        for (const r of (state.rows[k] || [])) {
+          lines.push([state.date, state.sheetNo || '', SECTIONS[k].label, r.amount, r.weight || '', r.note || ''].map(q).join(','));
+        }
+      }
+      const c = calcFor(state);
+      lines.push(['الإجمالي', state.sheetNo || '', 'المجموع (الوارد)', c.rightTotal, c.t.sale.w.toFixed(2), `سابق: ${c.prevBal} | واردات: ${c.incoming}`].map(q).join(','));
+      lines.push(['الإجمالي', state.sheetNo || '', 'المجموع (الخارج)', c.leftTotal, c.t.buy.w.toFixed(2), `الرصيد المطلوب: ${c.reqBal}`].map(q).join(','));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `mizan-${state.date}${state.sheetNo ? '-' + state.sheetNo : ''}.csv`;
+      a.click();
+      toast('تم تصدير ملف Excel لليوم ✓');
+    }
+
+    function exportAllCsv() {
+      const list = getFilteredHistory();
+      if (!list.length) { toast('لا توجد أيام محفوظة للتصدير'); return; }
+      const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [
+        ['ملخص الأيام المحفوظة'].map(q).join(','),
+        ['التاريخ','رقم الورقة','المحل/الموظف','المبيعات (ر.س)','وزن المبيعات (جم)','الواردات','الرصيد السابق','المشتريات (ر.س)','وزن المشتريات (جم)','الأجور','مصروفات أخرى','مصروفات عمال','مصروفات المؤسسة','الشبكة','الرصيد المطلوب','الرصيد الموجود','الفرق'].map(q).join(',')
+      ];
+      for (const h of list) {
+        const c = calcFor(h);
+        const diff = h.actualBal !== '' ? (c.actualBal - c.reqBal).toFixed(2) : '';
+        lines.push([
+          h.date, h.sheetNo || '', h.shop || '',
+          c.t.sale.amt.toFixed(2), c.t.sale.w.toFixed(2), c.incoming.toFixed(2), c.prevBal.toFixed(2),
+          c.t.buy.amt.toFixed(2), c.t.buy.w.toFixed(2),
+          c.t.labor.amt.toFixed(2), c.t.other.amt.toFixed(2), c.t.worker.amt.toFixed(2), c.t.est.amt.toFixed(2), c.t.card.amt.toFixed(2),
+          c.reqBal.toFixed(2), h.actualBal !== '' ? c.actualBal.toFixed(2) : '', diff
+        ].map(q).join(','));
+      }
+      lines.push('');
+      lines.push(['التفاصيل الكاملة لكل يوم'].map(q).join(','));
+      lines.push(['التاريخ','رقم الورقة','القسم','المبلغ (ر.س)','الوزن (جم)','التفاصيل'].map(q).join(','));
+      for (const h of list) {
+        for (const k of SEC_KEYS) {
+          for (const r of (h.rows?.[k] || [])) {
+            lines.push([h.date, h.sheetNo || '', SECTIONS[k].label, r.amount, r.weight || '', r.note || ''].map(q).join(','));
+          }
+        }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `mizan-all-days-${today()}.csv`;
+      a.click();
+      toast(`تم تصدير ${list.length} يوم في ملف Excel واحد ✓`);
     }
 
     function buildReport(includeDetails = true) {
-      const c = calcTotals();
+      const c = calcFor(state);
       const L = [
         `تقرير إقفال اليوم — ميزان اليوم`,
         state.shop ? `المحل/الموظف: ${state.shop}` : '',
@@ -796,80 +1237,61 @@
         state.actualBal !== '' ? `الرصيد الموجود: ${fmtMoney(c.actualBal)} ر.س (الفرق: ${c.actualBal - c.reqBal > 0 ? '+' : ''}${fmtMoney(c.actualBal - c.reqBal)} ر.س)` : '',
         `صافي وزن الذهب الخارج: ${fmt(c.netGold)} جم`
       ];
-
       if (includeDetails) {
         for (const k of SEC_KEYS) {
           const rows = state.rows[k] || [];
           if (!rows.length) continue;
           L.push('', `• ${SECTIONS[k].label} (${rows.length}):`);
-          rows.forEach((r, i) => {
-            const wTxt = SECTIONS[k].hasW && r.weight > 0 ? ` | ${fmt(r.weight)} جم` : '';
-            const nTxt = r.note ? ` — ${r.note}` : '';
-            L.push(`  ${i + 1}) ${fmtMoney(r.amount)} ر.س${wTxt}${nTxt}`);
-          });
+          rows.forEach((r, i) => L.push(`  ${i + 1}) ${fmtMoney(r.amount)} ر.س${SECTIONS[k].hasW && r.weight > 0 ? ' | ' + fmt(r.weight) + ' جم' : ''}${r.note ? ' — ' + r.note : ''}`));
         }
       }
       return L.filter(Boolean).join('\n');
     }
 
-    function exportCsv() {
-      const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const lines = [['التاريخ','رقم الورقة','القسم','المبلغ (ر.س)','الوزن (جم)','التفاصيل'].map(q).join(',')];
-      for (const k of SEC_KEYS) {
-        for (const r of (state.rows[k] || [])) {
-          lines.push([state.date, state.sheetNo || '', SECTIONS[k].label, r.amount, r.weight || '', r.note || ''].map(q).join(','));
-        }
+    function buildPeriodReport() {
+      const list = getFilteredHistory();
+      if (!list.length) return '';
+      let sA = 0, sW = 0, bA = 0, bW = 0, lab = 0, oth = 0, wrk = 0, est = 0, crd = 0, inc = 0, net = 0;
+      for (const h of list) {
+        const c = calcFor(h);
+        sA += c.t.sale.amt; sW += c.t.sale.w;
+        bA += c.t.buy.amt; bW += c.t.buy.w;
+        lab += c.t.labor.amt; oth += c.t.other.amt; wrk += c.t.worker.amt; est += c.t.est.amt; crd += c.t.card.amt;
+        inc += c.incoming; net += c.dayNet;
       }
-      const c = calcTotals();
-      lines.push(['الإجمالي', state.sheetNo || '', 'المجموع (الوارد)', c.rightTotal, c.t.sale.w.toFixed(2), `سابق: ${c.prevBal} | واردات: ${c.incoming}`].map(q).join(','));
-      lines.push(['الإجمالي', state.sheetNo || '', 'المجموع (الخارج)', c.leftTotal, c.t.buy.w.toFixed(2), `الرصيد المطلوب: ${c.reqBal}`].map(q).join(','));
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `mizan-${state.date}${state.sheetNo ? '-' + state.sheetNo : ''}.csv`;
-      a.click();
-      toast('تم تصدير ملف Excel (CSV) ✓');
+      const title = histMonth !== 'all' ? `${MONTHS_AR[histMonth] || histMonth} ${histYear !== 'all' ? histYear : ''}` : (histYear !== 'all' ? `سنة ${histYear}` : 'كل الأيام المحفوظة');
+      return [
+        `ملخص الفترة — ميزان اليوم (${title})`,
+        `عدد الأيام: ${list.length} يوم`,
+        '━━━━━━━━━━━━━━━━━━',
+        `إجمالي المبيعات: ${fmtMoney(sA)} ر.س (${fmt(sW)} جم)`,
+        inc > 0 ? `الواردات: ${fmtMoney(inc)} ر.س` : '',
+        `إجمالي المشتريات: ${fmtMoney(bA)} ر.س (${fmt(bW)} جم)`,
+        `الأجور: ${fmtMoney(lab)} ر.س`,
+        `مصروفات أخرى: ${fmtMoney(oth)} ر.س`,
+        wrk > 0 ? `مصروفات عمال: ${fmtMoney(wrk)} ر.س` : '',
+        `مصروفات المؤسسة: ${fmtMoney(est)} ر.س`,
+        `الشبكة: ${fmtMoney(crd)} ر.س`,
+        '━━━━━━━━━━━━━━━━━━',
+        `صافي حركة الفترة: ${fmtMoney(net)} ر.س`,
+        `صافي وزن الذهب الخارج: ${fmt(sW - bW)} جم`
+      ].filter(Boolean).join('\n');
     }
 
     async function copyText(txt) {
       try { await navigator.clipboard.writeText(txt); return true; } catch (_) {}
-      try {
-        const ta = document.createElement('textarea'); ta.value = txt;
-        document.body.appendChild(ta); ta.select();
-        const ok = document.execCommand('copy'); ta.remove();
-        return ok;
-      } catch (_) { return false; }
-    }
-
-    function saveSnapshot() {
-      const c = calcTotals();
-      const totalRows = SEC_KEYS.reduce((s, k) => s + (state.rows[k]?.length || 0), 0);
-      if (!totalRows && !c.prevBal && !c.actualBal) { toast('لا توجد بيانات لحفظها'); return; }
-      const snap = {
-        id: uid(), savedAt: new Date().toISOString(),
-        date: state.date, shop: state.shop, sheetNo: state.sheetNo,
-        incoming: state.incoming, prevBal: state.prevBal, actualBal: state.actualBal,
-        saleAmt: c.t.sale.amt, saleW: c.t.sale.w, buyAmt: c.t.buy.amt, buyW: c.t.buy.w, reqBal: c.reqBal,
-        rows: JSON.parse(JSON.stringify(state.rows))
-      };
-      hist.unshift(snap);
-      if (hist.length > 60) hist = hist.slice(0, 60);
-      try { localStorage.setItem(HK, JSON.stringify(hist)); } catch (_) {}
-      renderAll();
-      toast('تم حفظ إقفال اليوم في السجل ✓');
+      try { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (_) { return false; }
     }
 
     function cancelEdit() {
       editCtx = null;
-      $('inAmount').value = '';
-      $('inWeight').value = '';
-      $('inNote').value = '';
+      $('inAmount').value = ''; $('inWeight').value = ''; $('inNote').value = '';
       updateLiveHint();
     }
 
     function switchNav(nav) {
       if (editCtx && editCtx.sec !== nav) cancelEdit();
-      activeNav = nav;
-      renderAll();
+      activeNav = nav; renderAll();
       if (SEC_KEYS.includes(nav)) $('inAmount').focus();
     }
 
@@ -877,13 +1299,13 @@
     document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchNav(b.dataset.nav)));
     document.querySelectorAll('[data-jump]').forEach(el => el.addEventListener('click', () => switchNav(el.dataset.jump)));
 
-    $('metaDate').addEventListener('change', e => { state.date = e.target.value; save(); });
-    $('metaShop').addEventListener('input', e => { state.shop = e.target.value; save(); });
-    $('metaSheetNo').addEventListener('input', e => { state.sheetNo = e.target.value; save(); });
+    $('metaDate').addEventListener('change', e => { state.date = e.target.value; saveState(true); renderAll(); });
+    $('metaShop').addEventListener('input', e => { state.shop = e.target.value; saveState(true); });
+    $('metaSheetNo').addEventListener('input', e => { state.sheetNo = e.target.value; saveState(true); });
 
-    $('inIncoming').addEventListener('input', e => { state.incoming = e.target.value; save(); renderAll(); });
-    $('inPrevBal').addEventListener('input', e => { state.prevBal = e.target.value; save(); renderAll(); });
-    $('inActualBal').addEventListener('input', e => { state.actualBal = e.target.value; save(); renderAll(); });
+    $('inIncoming').addEventListener('input', e => { state.incoming = e.target.value; saveState(true); renderAll(); });
+    $('inPrevBal').addEventListener('input', e => { state.prevBal = e.target.value; saveState(true); renderAll(); });
+    $('inActualBal').addEventListener('input', e => { state.actualBal = e.target.value; saveState(true); renderAll(); });
 
     $('inAmount').addEventListener('input', updateLiveHint);
     $('inWeight').addEventListener('input', updateLiveHint);
@@ -907,10 +1329,7 @@
         state.rows[activeNav].push({ id: uid(), amount, weight, note });
         toast(`تمت الإضافة إلى ${cfg.label} ✓`);
       }
-      cancelEdit();
-      save();
-      renderAll();
-      $('inAmount').focus();
+      cancelEdit(); saveState(true); renderAll(); $('inAmount').focus();
     });
 
     $('secTbody').addEventListener('click', e => {
@@ -922,16 +1341,13 @@
         pushUndo();
         state.rows[activeNav] = state.rows[activeNav].filter(r => r.id !== id);
         if (editCtx && editCtx.id === id) cancelEdit();
-        save(); renderAll(); toast('تم حذف الصف');
+        saveState(true); renderAll(); toast('تم حذف الصف');
       } else if (act === 'edit') {
         const r = state.rows[activeNav].find(x => x.id === id);
         if (!r) return;
         editCtx = { sec: activeNav, id };
-        $('inAmount').value = r.amount || '';
-        $('inWeight').value = r.weight || '';
-        $('inNote').value = r.note || '';
-        renderAll();
-        $('inAmount').focus();
+        $('inAmount').value = r.amount || ''; $('inWeight').value = r.weight || ''; $('inNote').value = r.note || '';
+        renderAll(); $('inAmount').focus();
       }
     });
 
@@ -939,42 +1355,66 @@
       if (!undoStack.length) return;
       state.rows = JSON.parse(undoStack.pop());
       $('btnUndo').disabled = undoStack.length === 0;
-      cancelEdit(); save(); renderAll(); toast('تم التراجع');
+      cancelEdit(); saveState(true); renderAll(); toast('تم التراجع');
     });
 
+    // Save current day into 365-day history (upsert!)
+    $('btnSaveTop').addEventListener('click', () => saveCurrentDayToHistory(false));
+    $('btnSaveSnapInline').addEventListener('click', () => saveCurrentDayToHistory(false));
+    $('btnSaveSnapModal').addEventListener('click', () => saveCurrentDayToHistory(false));
+
     // Report & Export
-    const openReport = () => {
-      $('repText').textContent = buildReport($('repDetails').checked);
-      $('reportModal').classList.remove('hidden');
-    };
-    $('btnOpenReport').addEventListener('click', openReport);
+    $('btnOpenReport').addEventListener('click', () => { $('repText').textContent = buildReport($('repDetails').checked); $('reportModal').classList.remove('hidden'); });
     $('repDetails').addEventListener('change', () => { $('repText').textContent = buildReport($('repDetails').checked); });
     const doCopyWa = async () => toast(await copyText(buildReport($('repDetails').checked)) ? 'تم نسخ تقرير واتساب ✓' : 'حدد النص وانسخه يدوياً');
     $('btnCopyWaModal').addEventListener('click', doCopyWa);
     $('btnCopyWaInline').addEventListener('click', doCopyWa);
-    $('btnCsvModal').addEventListener('click', exportCsv);
-    $('btnCsvInline').addEventListener('click', exportCsv);
+    $('btnCsvModal').addEventListener('click', exportCsvDay);
+    $('btnCsvDayInline').addEventListener('click', exportCsvDay);
     const doPrint = () => { $('reportModal').classList.add('hidden'); window.print(); };
     $('btnPrintModal').addEventListener('click', doPrint);
     $('btnPrintInline').addEventListener('click', doPrint);
-    $('btnSaveSnapInline').addEventListener('click', saveSnapshot);
-    $('btnSaveSnapModal').addEventListener('click', saveSnapshot);
-    $('btnSaveSnapHist').addEventListener('click', saveSnapshot);
 
-    // New Day Modal
-    $('btnNewDayModal').addEventListener('click', () => $('newDayModal').classList.remove('hidden'));
-    $('btnConfirmNewDay').addEventListener('click', () => {
-      const c = calcTotals();
-      if ($('chkSaveBeforeNew').checked) saveSnapshot();
-      const carry = $('chkCarryBal').checked ? (state.actualBal !== '' ? state.actualBal : (c.reqBal > 0 ? String(c.reqBal) : '')) : '';
-      state = { date: today(), shop: state.shop, sheetNo: '', incoming: '', prevBal: carry, actualBal: '', rows: emptyRows() };
-      undoStack = []; $('btnUndo').disabled = true;
-      cancelEdit(); save(); activeNav = 'sale'; renderAll();
-      $('newDayModal').classList.add('hidden');
-      toast('تم فتح يوم جديد ✓');
+    // Backup & Restore events
+    $('btnDownloadBackup').addEventListener('click', downloadBackup);
+    $('btnQuickBackup').addEventListener('click', downloadBackup);
+    $('btnShareBackup').addEventListener('click', shareBackup);
+    $('btnExportAllCsv').addEventListener('click', exportAllCsv);
+    $('btnCopyPeriodWa').addEventListener('click', async () => {
+      const txt = buildPeriodReport();
+      if (!txt) return toast('لا توجد أيام محفوظة');
+      toast(await copyText(txt) ? 'تم نسخ ملخص الفترة لواتساب ✓' : 'تعذر النسخ');
+    });
+    $('restoreInput').addEventListener('change', e => {
+      const f = e.target.files?.[0];
+      e.target.value = '';
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const obj = JSON.parse(ev.target.result);
+          if (!obj || (!Array.isArray(obj.history) && !obj.currentDay)) {
+            toast('ملف النسخة الاحتياطية غير صالح');
+            return;
+          }
+          pendingRestore = obj;
+          const cnt = Array.isArray(obj.history) ? obj.history.length : 0;
+          const exp = obj.exportedAt ? String(obj.exportedAt).slice(0, 10) : 'غير معروف';
+          $('restoreSummary').innerHTML = `الملف: <b>${esc(f.name)}</b><br/>تاريخ النسخة: <b class="tabular">${esc(exp)}</b><br/>عدد الأيام المحفوظة في النسخة: <b class="tabular">${cnt} يوم</b><br/>(حالياً على جهازك: <b class="tabular">${hist.length} يوم</b>)`;
+          $('restoreModal').classList.remove('hidden');
+        } catch (_) { toast('تعذر قراءة ملف النسخة الاحتياطية'); }
+      };
+      r.readAsText(f);
+    });
+    $('btnRestoreMerge').addEventListener('click', () => applyRestore('merge'));
+    $('btnRestoreReplace').addEventListener('click', () => {
+      if (confirm('هل أنت متأكد من استبدال جميع الأيام الحالية بالنسخة الاحتياطية؟')) applyRestore('replace');
     });
 
-    // History actions
+    // History filters & actions
+    $('histYearFilter').addEventListener('change', e => { histYear = e.target.value; histMonth = 'all'; renderHistory(); });
+    $('histMonthFilter').addEventListener('change', e => { histMonth = e.target.value; renderHistory(); });
+    $('histSearch').addEventListener('input', e => { histQuery = e.target.value; renderHistory(); });
     $('historyList').addEventListener('click', e => {
       const loadBtn = e.target.closest('[data-hload]');
       const delBtn = e.target.closest('[data-hdel]');
@@ -983,51 +1423,63 @@
         if (!snap) return;
         pushUndo();
         state = {
+          recordId: snap.id, dirty: false,
           date: snap.date, shop: snap.shop || '', sheetNo: snap.sheetNo || '',
           incoming: snap.incoming || '', prevBal: snap.prevBal || '', actualBal: snap.actualBal || '',
-          rows: { ...emptyRows(), ...JSON.parse(JSON.stringify(snap.rows)) }
+          rows: normalizeRowsObj(snap.rows)
         };
-        save(); activeNav = 'summary'; renderAll(); toast(`تم فتح يوم ${snap.date}`);
+        saveState(false); activeNav = 'summary'; renderAll(); toast(`تم فتح يوم ${snap.date} للتعديل`);
       } else if (delBtn) {
-        hist = hist.filter(h => h.id !== delBtn.dataset.hdel);
-        try { localStorage.setItem(HK, JSON.stringify(hist)); } catch (_) {}
-        renderAll(); toast('تم حذف السجل');
+        if (!confirm('حذف هذا اليوم من السجل نهائياً؟')) return;
+        const id = delBtn.dataset.hdel;
+        hist = hist.filter(h => h.id !== id);
+        if (state.recordId === id) { state.recordId = null; state.dirty = true; saveState(false); }
+        saveHist(); renderAll(); toast('تم حذف اليوم من السجل');
       }
     });
 
-    // Optional reference photo viewer (pure local preview, zero AI)
+    // New Day Modal
+    $('btnNewDayModal').addEventListener('click', () => {
+      $('newDayDate').value = nextDay(state.date);
+      $('newDayModal').classList.remove('hidden');
+    });
+    $('btnConfirmNewDay').addEventListener('click', () => {
+      const c = calcFor(state);
+      if ($('chkSaveBeforeNew').checked) saveCurrentDayToHistory(true);
+      const carry = $('chkCarryBal').checked ? (state.actualBal !== '' ? state.actualBal : (c.reqBal > 0 ? String(c.reqBal) : '')) : '';
+      const nd = $('newDayDate').value || today();
+      const nextNo = state.sheetNo && /^\d+$/.test(state.sheetNo.trim())
+        ? String(parseInt(state.sheetNo.trim(), 10) + 1).padStart(state.sheetNo.trim().length, '0')
+        : '';
+      state = {
+        recordId: null, dirty: false,
+        date: nd, shop: state.shop, sheetNo: nextNo,
+        incoming: '', prevBal: carry, actualBal: '',
+        rows: emptyRows()
+      };
+      undoStack = []; $('btnUndo').disabled = true;
+      cancelEdit(); saveState(false); activeNav = 'sale'; renderAll();
+      $('newDayModal').classList.add('hidden');
+      toast(`تم فتح يوم ${nd} ✓`);
+    });
+
+    // Optional reference photo viewer
     $('refPhotoInput').addEventListener('change', e => {
-      const f = e.target.files?.[0];
-      if (!f) return;
+      const f = e.target.files?.[0]; if (!f) return;
       const r = new FileReader();
       r.onload = ev => {
         $('refImg').src = ev.target.result;
-        $('refBody').classList.remove('hidden');
-        $('btnToggleRef').classList.remove('hidden');
-        $('btnToggleRef').textContent = 'إخفاء';
-        $('btnClearRef').classList.remove('hidden');
+        $('refBody').classList.remove('hidden'); $('btnToggleRef').classList.remove('hidden'); $('btnToggleRef').textContent = 'إخفاء'; $('btnClearRef').classList.remove('hidden');
       };
-      r.readAsDataURL(f);
-      e.target.value = '';
+      r.readAsDataURL(f); e.target.value = '';
     });
-    $('btnToggleRef').addEventListener('click', () => {
-      const hide = !$('refBody').classList.contains('hidden');
-      $('refBody').classList.toggle('hidden', hide);
-      $('btnToggleRef').textContent = hide ? 'إظهار' : 'إخفاء';
-    });
-    $('btnClearRef').addEventListener('click', () => {
-      $('refImg').src = '';
-      $('refBody').classList.add('hidden');
-      $('btnToggleRef').classList.add('hidden');
-      $('btnClearRef').classList.add('hidden');
-    });
+    $('btnToggleRef').addEventListener('click', () => { const hide = !$('refBody').classList.contains('hidden'); $('refBody').classList.toggle('hidden', hide); $('btnToggleRef').textContent = hide ? 'إظهار' : 'إخفاء'; });
+    $('btnClearRef').addEventListener('click', () => { $('refImg').src = ''; $('refBody').classList.add('hidden'); $('btnToggleRef').classList.add('hidden'); $('btnClearRef').classList.add('hidden'); });
 
-    // Close modals
     document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => $(b.dataset.close).classList.add('hidden')));
-    ['reportModal', 'newDayModal'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) $(id).classList.add('hidden'); }));
+    ['reportModal', 'newDayModal', 'restoreModal'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) $(id).classList.add('hidden'); }));
 
-    // Init
-    load();
+    loadAll();
     renderAll();
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
