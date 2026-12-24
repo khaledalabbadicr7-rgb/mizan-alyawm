@@ -1,4 +1,4 @@
-const CACHE = 'mizan-alyawm-v1';
+const CACHE = 'mizan-alyawm-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {
