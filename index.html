@@ -131,14 +131,21 @@
     /* Live Summary KPIs */
     .summary-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
     @media (min-width: 720px) { .summary-strip { grid-template-columns: repeat(4, 1fr); } }
-    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; box-shadow: var(--shadow); cursor: pointer; }
-    .kpi-lbl { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-    .kpi-val { font-size: 17px; font-weight: 800; margin-top: 2px; line-height: 1.25; }
-    .kpi-val small { font-size: 11.5px; font-weight: 500; color: var(--muted); }
-    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 9px 10px; box-shadow: var(--shadow); cursor: pointer; transition: transform .1s, box-shadow .15s, border-color .15s; min-width: 0; }
+    .kpi:active { transform: scale(0.98); }
+    .kpi.active-kpi { outline: 2px solid var(--gold-fill); outline-offset: -1px; }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 4px; font-weight: 700; }
+    .kpi-val { font-size: 16.5px; font-weight: 800; margin-top: 3px; line-height: 1.2; }
+    .kpi-val small { font-size: 11px; font-weight: 600; color: var(--muted); }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .kpi-sub strong { color: var(--text); font-weight: 700; }
     .kpi.k-sale { border-color: var(--sale-bd); }
     .kpi.k-buy { border-color: var(--buy-bd); }
-    .kpi.k-out { border-color: var(--other-bd); }
+    .kpi.k-labor { border-color: var(--labor-bd); }
+    .kpi.k-other { border-color: var(--other-bd); }
+    .kpi.k-est { border-color: var(--est-bd); }
+    .kpi.k-worker { border-color: var(--worker-bd); }
+    .kpi.k-card { border-color: var(--cardpay-bd); }
     .kpi.k-req { border-color: var(--gold-bd); background: linear-gradient(180deg, var(--gold-bg), var(--card)); }
 
     /* Section Nav */
@@ -291,22 +298,42 @@
       <button id="btnQuickBackup" type="button" class="btn btn-sm btn-primary">حفظ نسخة احتياطية الآن</button>
     </div>
 
-    <!-- Live Summary KPIs -->
+    <!-- Live Summary KPIs (8 Individual Boxes — Tap any box to jump straight to it!) -->
     <section class="summary-strip" aria-label="ملخص اليوم">
       <div class="kpi k-sale" data-jump="sale">
         <div class="kpi-lbl"><span>المبيعات</span><span class="badge b-sale">بيع</span></div>
         <div id="kpiSaleAmt" class="kpi-val tabular">0 <small>ر.س</small></div>
-        <div id="kpiSaleW" class="kpi-sub tabular">0.00 جم • 0 صف</div>
+        <div id="kpiSaleW" class="kpi-sub tabular"><strong>0.00 جم</strong> • 0 صف</div>
       </div>
       <div class="kpi k-buy" data-jump="buy">
         <div class="kpi-lbl"><span>المشتريات</span><span class="badge b-buy">شراء</span></div>
         <div id="kpiBuyAmt" class="kpi-val tabular">0 <small>ر.س</small></div>
-        <div id="kpiBuyW" class="kpi-sub tabular">0.00 جم • 0 صف</div>
+        <div id="kpiBuyW" class="kpi-sub tabular"><strong>0.00 جم</strong> • 0 صف</div>
       </div>
-      <div class="kpi k-out" data-jump="summary">
-        <div class="kpi-lbl"><span>المصروفات والشبكة</span><span class="badge b-other">خارج</span></div>
-        <div id="kpiOutAmt" class="kpi-val tabular">0 <small>ر.س</small></div>
-        <div id="kpiOutSub" class="kpi-sub tabular">أجور+مصاريف+شبكة</div>
+      <div class="kpi k-labor" data-jump="labor">
+        <div class="kpi-lbl"><span>الأجور</span><span class="badge b-labor">أجور</span></div>
+        <div id="kpiLaborAmt" class="kpi-val tabular">0 <small>ر.س</small></div>
+        <div id="kpiLaborSub" class="kpi-sub tabular">0 صف</div>
+      </div>
+      <div class="kpi k-other" data-jump="other">
+        <div class="kpi-lbl"><span>مصروفات أخرى</span><span class="badge b-other">مصروف</span></div>
+        <div id="kpiOtherAmt" class="kpi-val tabular">0 <small>ر.س</small></div>
+        <div id="kpiOtherSub" class="kpi-sub tabular">0 صف</div>
+      </div>
+      <div class="kpi k-est" data-jump="est">
+        <div class="kpi-lbl"><span>مصروفات مؤسسة</span><span class="badge b-est">مؤسسة</span></div>
+        <div id="kpiEstAmt" class="kpi-val tabular">0 <small>ر.س</small></div>
+        <div id="kpiEstSub" class="kpi-sub tabular">0 صف</div>
+      </div>
+      <div class="kpi k-worker" data-jump="worker">
+        <div class="kpi-lbl"><span>مصروفات عمال</span><span class="badge b-worker">عمال</span></div>
+        <div id="kpiWorkerAmt" class="kpi-val tabular">0 <small>ر.س</small></div>
+        <div id="kpiWorkerSub" class="kpi-sub tabular">0 صف</div>
+      </div>
+      <div class="kpi k-card" data-jump="card">
+        <div class="kpi-lbl"><span>الشبكة</span><span class="badge b-card">مدى</span></div>
+        <div id="kpiCardAmt" class="kpi-val tabular">0 <small>ر.س</small></div>
+        <div id="kpiCardSub" class="kpi-sub tabular">0 عملية</div>
       </div>
       <div class="kpi k-req" data-jump="summary">
         <div class="kpi-lbl"><span>الرصيد المطلوب</span><span class="badge b-gold">صافي</span></div>
@@ -835,16 +862,25 @@
         rem.classList.add('hidden');
       }
 
-      // Top KPIs
+      // Top KPIs (8 separate boxes)
       $('kpiSaleAmt').innerHTML = `${fmtMoney(c.t.sale.amt)} <small>ر.س</small>`;
-      $('kpiSaleW').textContent = `${fmt(c.t.sale.w)} جم • ${c.t.sale.count} صف`;
+      $('kpiSaleW').innerHTML = `<strong>${fmt(c.t.sale.w)} جم</strong> • ${c.t.sale.count} صف`;
       $('kpiBuyAmt').innerHTML = `${fmtMoney(c.t.buy.amt)} <small>ر.س</small>`;
-      $('kpiBuyW').textContent = `${fmt(c.t.buy.w)} جم • ${c.t.buy.count} صف`;
-      $('kpiOutAmt').innerHTML = `${fmtMoney(c.allOutNoBuy)} <small>ر.س</small>`;
-      $('kpiOutSub').textContent = `أجور ${fmtMoney(c.t.labor.amt)} • مصاريف ${fmtMoney(c.t.other.amt + c.t.worker.amt + c.t.est.amt)} • شبكة ${fmtMoney(c.t.card.amt)}`;
+      $('kpiBuyW').innerHTML = `<strong>${fmt(c.t.buy.w)} جم</strong> • ${c.t.buy.count} صف`;
+      $('kpiLaborAmt').innerHTML = `${fmtMoney(c.t.labor.amt)} <small>ر.س</small>`;
+      $('kpiLaborSub').textContent = `${c.t.labor.count} صف`;
+      $('kpiOtherAmt').innerHTML = `${fmtMoney(c.t.other.amt)} <small>ر.س</small>`;
+      $('kpiOtherSub').textContent = `${c.t.other.count} صف`;
+      $('kpiEstAmt').innerHTML = `${fmtMoney(c.t.est.amt)} <small>ر.س</small>`;
+      $('kpiEstSub').textContent = `${c.t.est.count} صف`;
+      $('kpiWorkerAmt').innerHTML = `${fmtMoney(c.t.worker.amt)} <small>ر.س</small>`;
+      $('kpiWorkerSub').textContent = `${c.t.worker.count} صف`;
+      $('kpiCardAmt').innerHTML = `${fmtMoney(c.t.card.amt)} <small>ر.س</small>`;
+      $('kpiCardSub').textContent = `${c.t.card.count} عملية`;
       $('kpiReqBal').innerHTML = `${fmtMoney(c.reqBal)} <small>ر.س</small>`;
       $('kpiReqBal').style.color = c.reqBal < 0 ? 'var(--buy)' : 'var(--text)';
       $('kpiReqSub').textContent = `صافي ذهب: ${fmt(c.netGold)} جم`;
+      document.querySelectorAll('.kpi[data-jump]').forEach(el => el.classList.toggle('active-kpi', el.dataset.jump === activeNav));
 
       // Nav counts & active tab
       for (const k of SEC_KEYS) $('cnt-' + k).textContent = c.t[k].count;
