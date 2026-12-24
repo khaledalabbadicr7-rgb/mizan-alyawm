@@ -309,7 +309,7 @@
         <div class="actions">
           <button id="btnUndo" type="button" class="btn btn-sm" disabled>تراجع</button>
           <button id="btnSaveTop" type="button" class="btn btn-primary btn-sm">حفظ اليوم</button>
-          <button id="btnOpenReport" type="button" class="btn btn-sale btn-sm">إقفال / واتساب</button>
+          <button id="btnOpenReport" type="button" class="btn btn-sale btn-sm">التقارير / واتساب</button>
           <button id="btnNewDayModal" type="button" class="btn btn-sm btn-danger">يوم جديد</button>
         </div>
       </div>
@@ -579,21 +579,41 @@
     </section>
   </div>
 
-  <!-- MODAL: Report / WhatsApp -->
+  <!-- MODAL: Report / WhatsApp (Daily + Monthly Manager Report) -->
   <div id="reportModal" class="modal-bg hidden">
     <div class="modal">
-      <div class="modal-hdr"><strong>تقرير إقفال اليوم</strong><button data-close="reportModal" type="button" class="btn btn-sm">✕</button></div>
+      <div class="modal-hdr">
+        <strong id="repModalTitle">التقارير وإرسال واتساب</strong>
+        <button data-close="reportModal" type="button" class="btn btn-sm">✕</button>
+      </div>
       <div class="modal-body">
-        <label style="font-size:12.5px;display:flex;align-items:center;gap:6px;cursor:pointer"><input id="repDetails" type="checkbox" checked /> تضمين تفاصيل كل صف في الرسالة</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <button id="repTabMonth" type="button" class="btn btn-primary btn-sm">تقرير شهري للمدير</button>
+          <button id="repTabDay" type="button" class="btn btn-sm">تقرير اليوم</button>
+        </div>
+
+        <div id="repMonthControls" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <label style="font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;flex:1;min-width:190px">
+            <span>اختر الشهر:</span>
+            <select id="repMonthSelect" style="flex:1"></select>
+          </label>
+        </div>
+
+        <label style="font-size:12.5px;display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input id="repDetails" type="checkbox" />
+          <span id="repDetailsLabel">تضمين ملخص كل يوم داخل التقرير الشهري</span>
+        </label>
+
         <pre id="repText" class="report"></pre>
       </div>
       <div class="modal-ftr">
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button id="btnCopyWaModal" type="button" class="btn btn-sale">نسخ لواتساب</button>
-          <button id="btnCsvModal" type="button" class="btn">Excel اليوم</button>
+          <a id="btnSendWaModal" href="https://wa.me/" target="_blank" rel="noopener" class="btn btn-sale">إرسال عبر واتساب</a>
+          <button id="btnCopyWaModal" type="button" class="btn btn-gold">نسخ النص</button>
+          <button id="btnCsvModal" type="button" class="btn">Excel الشهر</button>
           <button id="btnPrintModal" type="button" class="btn">طباعة</button>
         </div>
-        <button id="btnSaveSnapModal" type="button" class="btn btn-primary">حفظ في السجل</button>
+        <button id="btnSaveSnapModal" type="button" class="btn btn-primary">حفظ اليوم</button>
       </div>
     </div>
   </div>
@@ -1400,9 +1420,61 @@
       return L.filter(Boolean).join('\n');
     }
 
-    function buildPeriodReport(overrideList = null, overrideTitle = null) {
+    function getMonthEntriesWithLiveToday(ym) {
+      const saved = hist.filter(h => String(h.date || '').startsWith(ym));
+      const cNow = calcFor(state);
+      const curYm = String(state.date || '').slice(0, 7);
+      const hasLiveData = cNow.rowCount > 0 || cNow.prevBal > 0 || cNow.actualBal > 0 || cNow.incoming > 0;
+      const alreadyInSaved = saved.some(h => (state.recordId && h.id === state.recordId) || (h.date === state.date && String(h.sheetNo || '') === String(state.sheetNo || '')));
+      const out = [...saved];
+      let includesUnsavedToday = false;
+      if (curYm === ym && hasLiveData && !alreadyInSaved) {
+        out.push({ ...state, _unsaved: true });
+        includesUnsavedToday = true;
+      } else if (curYm === ym && hasLiveData && alreadyInSaved && state.dirty) {
+        // Use latest unsaved edits for the currently open day
+        const idx = out.findIndex(h => (state.recordId && h.id === state.recordId) || (h.date === state.date && String(h.sheetNo || '') === String(state.sheetNo || '')));
+        if (idx >= 0) { out[idx] = { ...state, _unsaved: true }; includesUnsavedToday = true; }
+      }
+      out.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      return { list: out, includesUnsavedToday };
+    }
+
+    function exportCsvMonth(ym) {
+      const { list } = getMonthEntriesWithLiveToday(ym);
+      if (!list.length) { toast('لا توجد أيام مسجّلة في هذا الشهر'); return; }
+      const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const [yy, mm] = ym.split('-');
+      const mLabel = `${MONTHS_AR[mm] || mm} ${yy}`;
+      const lines = [
+        [`تقرير شهر ${mLabel} — ميزان اليوم`].map(q).join(','),
+        ['التاريخ','رقم الورقة','المحل/الموظف','المبيعات (ر.س)','وزن المبيعات (جم)','الواردات','الرصيد السابق','المشتريات (ر.س)','وزن المشتريات (جم)','الأجور','مصروفات أخرى','مصروفات عمال','مصروفات المؤسسة','الشبكة','الرصيد المطلوب','الرصيد الموجود','الفرق'].map(q).join(',')
+      ];
+      let sA = 0, sW = 0, bA = 0, bW = 0, lab = 0, oth = 0, wrk = 0, est = 0, crd = 0, inc = 0;
+      for (const h of list) {
+        const c = calcFor(h);
+        sA += c.t.sale.amt; sW += c.t.sale.w; bA += c.t.buy.amt; bW += c.t.buy.w;
+        lab += c.t.labor.amt; oth += c.t.other.amt; wrk += c.t.worker.amt; est += c.t.est.amt; crd += c.t.card.amt; inc += c.incoming;
+        const diff = h.actualBal !== '' ? (c.actualBal - c.reqBal).toFixed(2) : '';
+        lines.push([
+          h.date, h.sheetNo || '', h.shop || '',
+          c.t.sale.amt.toFixed(2), c.t.sale.w.toFixed(2), c.incoming.toFixed(2), c.prevBal.toFixed(2),
+          c.t.buy.amt.toFixed(2), c.t.buy.w.toFixed(2),
+          c.t.labor.amt.toFixed(2), c.t.other.amt.toFixed(2), c.t.worker.amt.toFixed(2), c.t.est.amt.toFixed(2), c.t.card.amt.toFixed(2),
+          c.reqBal.toFixed(2), h.actualBal !== '' ? c.actualBal.toFixed(2) : '', diff
+        ].map(q).join(','));
+      }
+      lines.push(['إجمالي الشهر', `${list.length} يوم`, state.shop || '', sA.toFixed(2), sW.toFixed(2), inc.toFixed(2), '', bA.toFixed(2), bW.toFixed(2), lab.toFixed(2), oth.toFixed(2), wrk.toFixed(2), est.toFixed(2), crd.toFixed(2), '', '', ''].map(q).join(','));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `mizan-month-${ym}.csv`;
+      a.click();
+      toast(`تم تصدير Excel شهر ${mLabel} ✓`);
+    }
+
+    function buildPeriodReport(overrideList = null, overrideTitle = null, includeDays = false, includesUnsavedToday = false) {
       const list = overrideList || getFilteredHistory();
-      if (!list.length) return '';
+      if (!list.length) return 'لا توجد بيانات مسجّلة لهذه الفترة بعد.';
       let sA = 0, sW = 0, bA = 0, bW = 0, lab = 0, oth = 0, wrk = 0, est = 0, crd = 0, inc = 0, outAll = 0, net = 0;
       for (const h of list) {
         const c = calcFor(h);
@@ -1412,9 +1484,10 @@
         inc += c.incoming; outAll += c.leftTotal; net += c.dayNet;
       }
       const title = overrideTitle || (histMonth !== 'all' ? `${MONTHS_AR[histMonth] || histMonth} ${histYear !== 'all' ? histYear : ''}` : (histYear !== 'all' ? `سنة ${histYear}` : 'كل الأيام المحفوظة'));
-      return [
-        `ملخص الفترة — ميزان اليوم (${title})`,
-        `عدد الأيام: ${list.length} يوم`,
+      const L = [
+        `التقرير الشهري — ميزان اليوم (${title})`,
+        state.shop ? `المحل/الفرع: ${state.shop}` : '',
+        `عدد الأيام: ${list.length} يوم${includesUnsavedToday ? ' (يشمل اليوم الحالي)' : ''}`,
         '━━━━━━━━━━━━━━━━━━',
         `إجمالي المبيعات: ${fmtMoney(sA)} ر.س (${fmt(sW)} جم)`,
         inc > 0 ? `إجمالي الواردات: ${fmtMoney(inc)} ر.س` : '',
@@ -1426,9 +1499,18 @@
         `إجمالي الشبكة: ${fmtMoney(crd)} ر.س`,
         `الإجمالي الكلي للخارج: ${fmtMoney(outAll)} ر.س`,
         '━━━━━━━━━━━━━━━━━━',
-        `صافي حركة الفترة: ${fmtMoney(net)} ر.س`,
+        `صافي حركة الشهر: ${fmtMoney(net)} ر.س`,
         `صافي وزن الذهب الخارج: ${fmt(sW - bW)} جم`
-      ].filter(Boolean).join('\n');
+      ];
+      if (includeDays) {
+        L.push('━━━━━━━━━━━━━━━━━━', 'ملخص كل يوم:');
+        list.forEach((h, i) => {
+          const c = calcFor(h);
+          const noTxt = h.sheetNo ? ` (#${h.sheetNo})` : '';
+          L.push(`${i + 1}) ${h.date}${noTxt} | مبيع: ${fmtMoney(c.t.sale.amt)} (${fmt(c.t.sale.w)} جم) | شراء: ${fmtMoney(c.t.buy.amt)} (${fmt(c.t.buy.w)} جم) | خارج: ${fmtMoney(c.allOutNoBuy)} | صافي: ${fmtMoney(c.dayNet)}`);
+        });
+      }
+      return L.filter(Boolean).join('\n');
     }
 
     async function copyText(txt) {
@@ -1516,13 +1598,65 @@
     $('btnSaveSnapInline').addEventListener('click', () => saveCurrentDayToHistory(false));
     $('btnSaveSnapModal').addEventListener('click', () => saveCurrentDayToHistory(false));
 
-    // Report & Export
-    $('btnOpenReport').addEventListener('click', () => { $('repText').textContent = buildReport($('repDetails').checked); $('reportModal').classList.remove('hidden'); });
-    $('repDetails').addEventListener('change', () => { $('repText').textContent = buildReport($('repDetails').checked); });
-    const doCopyWa = async () => toast(await copyText(buildReport($('repDetails').checked)) ? 'تم نسخ تقرير واتساب ✓' : 'حدد النص وانسخه يدوياً');
-    $('btnCopyWaModal').addEventListener('click', doCopyWa);
-    $('btnCopyWaInline').addEventListener('click', doCopyWa);
-    $('btnCsvModal').addEventListener('click', exportCsvDay);
+    // Report & Export (Monthly Manager Report + Daily Report)
+    let repMode = 'month';
+    function populateRepMonths() {
+      const ymSet = new Set(hist.map(h => String(h.date || '').slice(0, 7)).filter(x => x.length === 7));
+      const curYm = String(state.date || today()).slice(0, 7);
+      if (curYm.length === 7) ymSet.add(curYm);
+      const yms = [...ymSet].sort().reverse();
+      const prevVal = $('repMonthSelect').value;
+      $('repMonthSelect').innerHTML = yms.map(ym => {
+        const [yy, mm] = ym.split('-');
+        const { list } = getMonthEntriesWithLiveToday(ym);
+        return `<option value="${ym}">${MONTHS_AR[mm] || mm} ${yy} (${list.length} يوم)</option>`;
+      }).join('');
+      if (yms.includes(prevVal)) $('repMonthSelect').value = prevVal;
+      else if (yms.includes(curYm)) $('repMonthSelect').value = curYm;
+    }
+
+    function getCurrentReportText() {
+      const det = $('repDetails').checked;
+      if (repMode === 'month') {
+        const ym = $('repMonthSelect').value || String(state.date || today()).slice(0, 7);
+        const [yy, mm] = ym.split('-');
+        const { list, includesUnsavedToday } = getMonthEntriesWithLiveToday(ym);
+        return buildPeriodReport(list, `${MONTHS_AR[mm] || mm} ${yy}`, det, includesUnsavedToday);
+      }
+      return buildReport(det);
+    }
+
+    function refreshReportModal() {
+      const isMonth = repMode === 'month';
+      $('repTabMonth').className = isMonth ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+      $('repTabDay').className = !isMonth ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+      $('repMonthControls').classList.toggle('hidden', !isMonth);
+      $('repDetailsLabel').textContent = isMonth ? 'تضمين ملخص كل يوم داخل التقرير الشهري' : 'تضمين تفاصيل كل صف في الرسالة';
+      $('btnCsvModal').textContent = isMonth ? 'Excel الشهر' : 'Excel اليوم';
+      $('repModalTitle').textContent = isMonth ? 'التقرير الشهري للمدير (واتساب)' : 'تقرير إقفال اليوم';
+      const txt = getCurrentReportText();
+      $('repText').textContent = txt;
+      $('btnSendWaModal').href = `https://wa.me/?text=${encodeURIComponent(txt)}`;
+    }
+
+    $('btnOpenReport').addEventListener('click', () => {
+      repMode = 'month';
+      populateRepMonths();
+      $('repDetails').checked = false;
+      refreshReportModal();
+      $('reportModal').classList.remove('hidden');
+    });
+    $('repTabMonth').addEventListener('click', () => { repMode = 'month'; populateRepMonths(); $('repDetails').checked = false; refreshReportModal(); });
+    $('repTabDay').addEventListener('click', () => { repMode = 'day'; $('repDetails').checked = true; refreshReportModal(); });
+    $('repMonthSelect').addEventListener('change', refreshReportModal);
+    $('repDetails').addEventListener('change', refreshReportModal);
+
+    $('btnCopyWaModal').addEventListener('click', async () => toast(await copyText(getCurrentReportText()) ? 'تم نسخ التقرير — جاهز للصق وإرساله للمدير ✓' : 'حدد النص وانسخه يدوياً'));
+    $('btnCopyWaInline').addEventListener('click', async () => toast(await copyText(buildReport(true)) ? 'تم نسخ تقرير اليوم لواتساب ✓' : 'حدد النص وانسخه يدوياً'));
+    $('btnCsvModal').addEventListener('click', () => {
+      if (repMode === 'month') exportCsvMonth($('repMonthSelect').value || String(state.date || today()).slice(0, 7));
+      else exportCsvDay();
+    });
     $('btnCsvDayInline').addEventListener('click', exportCsvDay);
     const doPrint = () => { $('reportModal').classList.add('hidden'); window.print(); };
     $('btnPrintModal').addEventListener('click', doPrint);
