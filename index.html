@@ -10,16 +10,17 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <title>ميزان اليوم — قراءة ورقة المبيعات والمشتريات والخرجيات</title>
+  <title>ميزان اليوم — دفتر المبيعات والمشتريات والخرجيات</title>
   <style>
     :root {
-      --bg: #f6f3ec;
+      --bg: #f5f2ea;
       --card: #ffffff;
       --content: #faf8f3;
-      --border: #e5dfd0;
+      --border: #e5decb;
       --text: #1c1917;
-      --muted: #6b6355;
-      --gold: #b8860b;
+      --muted: #6c6455;
+      --gold: #a47606;
+      --gold-fill: #c9971c;
       --gold-bg: #fdf6e3;
       --gold-bd: #e8cfa0;
       --primary: #1c1917;
@@ -30,29 +31,36 @@
       --buy: #b91c1c;
       --buy-bg: #fef2f2;
       --buy-bd: #fecaca;
-      --exp: #c2410c;
-      --exp-bg: #fff7ed;
-      --exp-bd: #fed7aa;
-      --card-pay: #6d28d9;
-      --card-bg: #f5f3ff;
-      --card-bd: #ddd6fe;
-      --work: #1d4ed8;
-      --work-bg: #eff6ff;
-      --work-bd: #bfdbfe;
+      --labor: #1d4ed8;
+      --labor-bg: #eff6ff;
+      --labor-bd: #bfdbfe;
+      --other: #c2410c;
+      --other-bg: #fff7ed;
+      --other-bd: #fed7aa;
+      --est: #0f766e;
+      --est-bg: #f0fdfa;
+      --est-bd: #99f6e4;
+      --worker: #475569;
+      --worker-bg: #f1f5f9;
+      --worker-bd: #cbd5e1;
+      --cardpay: #6d28d9;
+      --cardpay-bg: #f5f3ff;
+      --cardpay-bd: #ddd6fe;
       --shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #14120f;
-        --card: #1e1b16;
-        --content: #171410;
-        --border: #332e25;
+        --bg: #13110e;
+        --card: #1d1a15;
+        --content: #16130f;
+        --border: #322c23;
         --text: #f5f1e8;
-        --muted: #a69c8a;
-        --gold: #e5b84b;
-        --gold-bg: rgba(229, 184, 75, 0.14);
-        --gold-bd: rgba(229, 184, 75, 0.35);
-        --primary: #e5b84b;
+        --muted: #a69b88;
+        --gold: #e8be57;
+        --gold-fill: #e8be57;
+        --gold-bg: rgba(232, 190, 87, 0.14);
+        --gold-bd: rgba(232, 190, 87, 0.34);
+        --primary: #e8be57;
         --primary-fg: #1c1917;
         --sale: #4ade80;
         --sale-bg: rgba(74, 222, 128, 0.12);
@@ -60,15 +68,21 @@
         --buy: #f87171;
         --buy-bg: rgba(248, 113, 113, 0.12);
         --buy-bd: rgba(248, 113, 113, 0.32);
-        --exp: #fb923c;
-        --exp-bg: rgba(251, 146, 60, 0.13);
-        --exp-bd: rgba(251, 146, 60, 0.35);
-        --card-pay: #c4b5fd;
-        --card-bg: rgba(167, 139, 250, 0.14);
-        --card-bd: rgba(167, 139, 250, 0.35);
-        --work: #60a5fa;
-        --work-bg: rgba(96, 165, 250, 0.12);
-        --work-bd: rgba(96, 165, 250, 0.32);
+        --labor: #60a5fa;
+        --labor-bg: rgba(96, 165, 250, 0.12);
+        --labor-bd: rgba(96, 165, 250, 0.32);
+        --other: #fb923c;
+        --other-bg: rgba(251, 146, 60, 0.13);
+        --other-bd: rgba(251, 146, 60, 0.35);
+        --est: #2dd4bf;
+        --est-bg: rgba(45, 212, 191, 0.12);
+        --est-bd: rgba(45, 212, 191, 0.32);
+        --worker: #cbd5e1;
+        --worker-bg: rgba(148, 163, 184, 0.14);
+        --worker-bd: rgba(148, 163, 184, 0.32);
+        --cardpay: #c4b5fd;
+        --cardpay-bg: rgba(167, 139, 250, 0.14);
+        --cardpay-bd: rgba(167, 139, 250, 0.35);
         --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
       }
     }
@@ -78,169 +92,146 @@
     button, input, textarea, select { font-family: inherit; color: inherit; }
     .tabular { font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
-    .sr-file { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }
 
-    .container { max-width: 1240px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 10px 12px 28px; display: flex; flex-direction: column; gap: 11px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; box-shadow: var(--shadow); }
 
+    /* Header */
     .hdr-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-icon { width: 40px; height: 40px; border-radius: 11px; background: var(--gold-bg); border: 1px solid var(--gold-bd); color: var(--gold); display: grid; place-items: center; font-weight: 800; font-size: 18px; flex-shrink: 0; }
-    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; }
-    .brand p { margin: 1px 0 0; font-size: 12px; color: var(--muted); }
+    .brand-icon { width: 40px; height: 40px; border-radius: 11px; background: var(--gold-bg); border: 1px solid var(--gold-bd); color: var(--gold); display: grid; place-items: center; font-size: 19px; flex-shrink: 0; }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.2; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
     .actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none; user-select: none; min-height: 36px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 12.5px; font-weight: 700; cursor: pointer; user-select: none; min-height: 38px; transition: opacity .15s, transform .1s; }
     .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
     .btn-gold { background: var(--gold-bg); color: var(--gold); border-color: var(--gold-bd); }
     .btn-sale { background: var(--sale-bg); color: var(--sale); border-color: var(--sale-bd); }
     .btn-danger { color: var(--buy); }
-    .btn-sm { padding: 5px 9px; min-height: 30px; font-size: 12px; border-radius: 8px; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; background: var(--muted); }
-    .dot.on { background: var(--sale); box-shadow: 0 0 0 3px var(--sale-bg); }
+    .btn-sm { padding: 5px 9px; min-height: 31px; font-size: 12px; border-radius: 8px; }
 
     .meta-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
-    .meta-row label { display: inline-flex; align-items: center; gap: 6px; }
-    input[type="text"], input[type="password"], input[type="date"], input[type="search"], textarea, select {
-      background: var(--content); border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px; font-size: 13px; outline: none; max-width: 100%;
+    .meta-row label { display: inline-flex; align-items: center; gap: 5px; }
+    input[type="text"], input[type="date"], input[type="number"], textarea {
+      background: var(--content); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 14px; outline: none; max-width: 100%;
     }
-    input:focus, textarea:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-bg); }
+    .meta-row input { padding: 5px 8px; font-size: 12.5px; }
+    input:focus, textarea:focus { border-color: var(--gold-fill); box-shadow: 0 0 0 2px var(--gold-bg); }
 
-    /* KPIs */
-    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    @media (min-width: 900px) { .kpis { grid-template-columns: repeat(5, 1fr); } }
-    .kpi-lbl { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 4px; }
-    .kpi-val { font-size: 18px; font-weight: 800; margin-top: 3px; line-height: 1.2; }
+    /* Sticky mini summary bar */
+    .summary-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    @media (min-width: 720px) { .summary-strip { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; box-shadow: var(--shadow); cursor: pointer; }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .kpi-val { font-size: 17px; font-weight: 800; margin-top: 2px; line-height: 1.25; }
     .kpi-val small { font-size: 11.5px; font-weight: 500; color: var(--muted); }
-    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
-    .kpi-sale { border-color: var(--sale-bd); }
-    .kpi-buy { border-color: var(--buy-bd); }
-    .kpi-exp { border-color: var(--exp-bd); }
-    .kpi-cardp { border-color: var(--card-bd); }
-    .kpi-net { border-color: var(--gold-bd); background: linear-gradient(180deg, var(--gold-bg), var(--card)); grid-column: span 2; }
-    @media (min-width: 900px) { .kpi-net { grid-column: span 1; } }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .kpi.k-sale { border-color: var(--sale-bd); }
+    .kpi.k-buy { border-color: var(--buy-bd); }
+    .kpi.k-out { border-color: var(--other-bd); }
+    .kpi.k-req { border-color: var(--gold-bd); background: linear-gradient(180deg, var(--gold-bg), var(--card)); }
 
-    /* Scan Banner */
-    .scan-banner { display: flex; flex-direction: column; gap: 6px; border-radius: 12px; padding: 10px 12px; border: 1px solid var(--gold-bd); background: var(--gold-bg); font-size: 12.5px; }
-    .scan-banner.warn { border-color: var(--exp-bd); background: var(--exp-bg); }
-    .scan-banner.err { border-color: var(--buy-bd); background: var(--buy-bg); color: var(--buy); }
-    .scan-banner.ok { border-color: var(--sale-bd); background: var(--sale-bg); }
-    .spinner { width: 16px; height: 16px; border: 2.5px solid var(--gold-bd); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.75s linear infinite; display: inline-block; flex-shrink: 0; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* Tabs */
-    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-    .tab-btn { white-space: nowrap; }
-    .tab-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
-
-    /* Workspace grid */
-    .grid-main { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
-    @media (min-width: 960px) { .grid-main { grid-template-columns: 5fr 7fr; } }
-
-    /* Image viewer */
-    .img-card { padding: 0; overflow: hidden; }
-    .img-toolbar { padding: 8px 10px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
-    .seg { display: inline-flex; background: var(--content); border: 1px solid var(--border); border-radius: 9px; padding: 2px; gap: 2px; }
-    .seg button { border: 0; background: transparent; padding: 5px 8px; border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
-    .seg button.active { background: var(--gold); color: #1c1917; }
-    .viewport { position: relative; min-height: 290px; background: var(--content); background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 16px 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; }
-    @media (min-width: 960px) { .viewport { min-height: 440px; } }
-    .empty-upload { padding: 22px 16px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 360px; }
-    .empty-upload h2 { margin: 0; font-size: 15px; }
-    .empty-upload p { margin: 0; font-size: 12.5px; color: var(--muted); }
-    .stage-wrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .stage { position: relative; transform-origin: center center; }
-    .stage img { display: block; max-width: none; border-radius: 4px; box-shadow: var(--shadow); }
-    .img-enhanced { filter: contrast(1.4) brightness(1.06) saturate(0.7); }
-    .pin-layer { position: absolute; inset: 0; pointer-events: none; }
-    .pin { position: absolute; transform: translate(-50%, -50%); width: 24px; height: 24px; border-radius: 999px; font-size: 11.5px; font-weight: 800; display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.3); cursor: pointer; pointer-events: auto; }
-    .pin.active { transform: translate(-50%, -50%) scale(1.25); z-index: 10; }
-    .ruler { position: absolute; left: 0; right: 0; height: 34px; transform: translateY(-50%); background: rgba(217, 155, 24, 0.2); border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold); cursor: ns-resize; z-index: 15; touch-action: none; }
-    .img-bar { position: absolute; bottom: 8px; right: 8px; left: 8px; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; align-items: center; }
-    .pill { pointer-events: auto; font-size: 11.5px; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow); }
-    .img-footer { padding: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; background: var(--card); }
+    /* Section Navigation Chips */
+    .nav-grid { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+    .nav-btn { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 12.5px; font-weight: 700; cursor: pointer; color: var(--muted); flex-shrink: 0; }
+    .nav-btn .cnt { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--content); color: var(--muted); font-variant-numeric: tabular-nums; }
+    .nav-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .nav-btn.active .cnt { background: rgba(255,255,255,0.2); color: inherit; }
 
     /* Badges */
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; border: 1px solid transparent; white-space: nowrap; }
     .b-sale { background: var(--sale-bg); color: var(--sale); border-color: var(--sale-bd); }
     .b-buy { background: var(--buy-bg); color: var(--buy); border-color: var(--buy-bd); }
-    .b-expense { background: var(--exp-bg); color: var(--exp); border-color: var(--exp-bd); }
-    .b-card { background: var(--card-bg); color: var(--card-pay); border-color: var(--card-bd); }
-    .b-work { background: var(--work-bg); color: var(--work); border-color: var(--work-bd); }
+    .b-labor { background: var(--labor-bg); color: var(--labor); border-color: var(--labor-bd); }
+    .b-other { background: var(--other-bg); color: var(--other); border-color: var(--other-bd); }
+    .b-worker { background: var(--worker-bg); color: var(--worker); border-color: var(--worker-bd); }
+    .b-est { background: var(--est-bg); color: var(--est); border-color: var(--est-bd); }
+    .b-card { background: var(--cardpay-bg); color: var(--cardpay); border-color: var(--cardpay-bd); }
     .b-gold { background: var(--gold-bg); color: var(--gold); border-color: var(--gold-bd); }
 
-    /* Entry Form */
-    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
-    .pill-btn { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    @media (min-width: 640px) { .form-grid { grid-template-columns: 1fr 1fr 1.6fr 0.9fr; align-items: end; } }
+    /* Entry Form Card */
+    .sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .sec-head h2 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .sec-tot { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (min-width: 680px) {
+      .entry-grid.has-w { grid-template-columns: 1.2fr 1fr 1.6fr 0.85fr; align-items: end; }
+      .entry-grid.no-w { grid-template-columns: 1.2fr 2.2fr 0.85fr; align-items: end; }
+    }
     .field { display: flex; flex-direction: column; gap: 4px; }
-    .field span { font-size: 12px; color: var(--muted); }
-    .field input { width: 100%; height: 40px; font-weight: 700; }
+    .field span { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .field input { width: 100%; height: 44px; font-size: 15px; font-weight: 700; }
     .span-2 { grid-column: span 2; }
-    @media (min-width: 640px) { .span-2 { grid-column: span 1; } }
+    @media (min-width: 680px) { .span-2 { grid-column: span 1; } }
+    .live-hint { font-size: 12px; color: var(--muted); margin-top: 8px; min-height: 18px; }
+    .live-hint.warn { color: var(--buy); font-weight: 700; }
 
-    /* Reconciliation Card */
-    .recon-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    @media (min-width: 640px) { .recon-grid { grid-template-columns: repeat(3, 1fr); } }
-    .recon-box { background: var(--content); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
-    .recon-box small { display: block; font-size: 11px; color: var(--muted); }
-    .recon-box strong { display: block; font-size: 14.5px; margin-top: 2px; }
-    .chk-line { font-size: 11.5px; margin-top: 3px; font-weight: 600; }
-    .chk-ok { color: var(--sale); }
-    .chk-diff { color: var(--buy); }
-
-    /* Table & mobile rows */
+    /* Rows List */
     .tbl-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; text-align: right; font-size: 12.5px; }
-    th, td { padding: 8px 7px; border-bottom: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; text-align: right; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
     th { font-size: 12px; color: var(--muted); background: var(--content); font-weight: 700; white-space: nowrap; }
-    tr.hl { background: var(--gold-bg); }
-    tr.flag { background: var(--buy-bg); }
-    .m-list { display: flex; flex-direction: column; }
-    .m-item { padding: 11px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; }
-    .m-item.hl { background: var(--gold-bg); }
-    .m-item.flag { background: var(--buy-bg); }
-    .m-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .m-box { background: var(--content); border-radius: 8px; padding: 6px 8px; font-size: 12px; }
-    .m-box small { display: block; color: var(--muted); font-size: 11px; }
-    .desktop-only { display: none; }
-    @media (min-width: 640px) { .desktop-only { display: block; } .mobile-only { display: none; } }
+    tfoot th { background: var(--gold-bg); color: var(--text); font-size: 13px; }
+    tr.editing { background: var(--gold-bg); }
+    tr.flagged { background: var(--buy-bg); }
+    .row-empty { padding: 26px 14px; text-align: center; color: var(--muted); font-size: 13px; }
+    .row-acts { display: flex; gap: 5px; justify-content: flex-start; white-space: nowrap; }
 
-    /* Bars */
-    .bar-row { margin-bottom: 12px; }
-    .bar-top { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 5px; }
-    .bar-track { height: 11px; background: var(--content); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; }
+    /* Sheet Summary (Matches User's Exact Printed Sheet #0130!) */
+    .sheet-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 760px) { .sheet-grid { grid-template-columns: 1fr 1fr; } }
+    .sheet-col { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .sheet-title { padding: 9px 12px; font-weight: 800; font-size: 13.5px; background: var(--content); border-bottom: 1px solid var(--border); }
+    .sheet-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+    .sheet-row:last-child { border-bottom: 0; }
+    .sheet-row .lbl { display: flex; flex-direction: column; gap: 1px; }
+    .sheet-row .lbl small { font-size: 11.5px; color: var(--muted); }
+    .sheet-row .val { font-weight: 800; font-size: 14.5px; text-align: left; }
+    .sheet-row .val small { font-size: 11.5px; color: var(--muted); font-weight: 600; display: block; }
+    .sheet-row.total { background: var(--content); font-weight: 800; }
+    .sheet-row.highlight { background: var(--gold-bg); border-top: 2px solid var(--gold-bd); }
+    .sheet-in { width: 132px; height: 38px; text-align: left; font-weight: 800; font-size: 14px; padding: 5px 9px; }
+
+    .diff-box { padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; font-weight: 800; }
+    .diff-box.ok { background: var(--sale-bg); border-color: var(--sale-bd); color: var(--sale); }
+    .diff-box.bad { background: var(--buy-bg); border-color: var(--buy-bd); color: var(--buy); }
+    .diff-box.neutral { background: var(--content); color: var(--muted); font-weight: 600; }
+
+    /* Optional Reference Photo Drawer */
+    .ref-body { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .ref-img-wrap { overflow: auto; max-height: 360px; border: 1px solid var(--border); border-radius: 10px; background: var(--content); text-align: center; }
+    .ref-img-wrap img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
 
     /* Modal */
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 10px; }
-    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 740px; max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 12px 36px rgba(0,0,0,0.3); }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 12px; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 640px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 12px 36px rgba(0,0,0,0.3); }
     .modal-hdr, .modal-ftr { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .modal-ftr { border-bottom: 0; border-top: 1px solid var(--border); }
     .modal-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-    pre.report { margin: 0; background: var(--content); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: inherit; font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; }
+    pre.report { margin: 0; background: var(--content); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: inherit; font-size: 13px; line-height: 1.75; white-space: pre-wrap; }
 
-    .sr-edit-in { width: 72px; padding: 4px 5px; font-size: 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); font-variant-numeric: tabular-nums; }
-    .sum-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    @media (min-width: 560px) { .sum-grid { grid-template-columns: repeat(4, 1fr); } }
-    .sum-box { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: var(--content); }
-    .sum-box small { display: block; font-size: 11px; color: var(--muted); }
-    .sum-box strong { font-size: 15px; display: block; margin-top: 2px; }
-    .steps { margin: 0; padding-right: 18px; font-size: 12.5px; display: flex; flex-direction: column; gap: 6px; }
-    .steps a { color: var(--gold); font-weight: 700; }
+    /* History */
+    .hist-item { padding: 11px 0; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .hist-item:last-child { border-bottom: 0; }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    /* Toast */
     .toast-wrap { position: fixed; bottom: 16px; right: 16px; left: 16px; z-index: 80; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
-    .toast { background: var(--text); color: var(--card); padding: 9px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow); text-align: center; }
-    @media print { .no-print { display: none !important; } body { background: #fff; color: #000; } .card { box-shadow: none; } }
+    .toast { background: var(--text); color: var(--card); padding: 9px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700; box-shadow: var(--shadow); text-align: center; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .card, .kpi, .sheet-col { box-shadow: none !important; border-color: #ccc !important; }
+      #view-section { display: none !important; }
+      #view-summary { display: block !important; }
+    }
   </style>
 </head>
 <body>
-  <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-file" />
-  <input id="galleryInput" type="file" accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp" class="sr-file" />
+  <input id="refPhotoInput" type="file" accept="image/*" class="sr-file" style="position:fixed;left:-9999px;opacity:0;width:1px;height:1px" />
 
   <div class="container">
     <!-- Header -->
@@ -250,325 +241,249 @@
           <div class="brand-icon">⚖</div>
           <div>
             <h1>ميزان اليوم</h1>
-            <p>مخصص لورقة المبيعات والمشتريات والخرجيات والشبكة (قراءة مجزّأة دقيقة)</p>
+            <p>إدخال يدوي سريع وحساب فوري لورقة محل الذهب</p>
           </div>
         </div>
         <div class="actions">
-          <label for="cameraInput" class="btn btn-primary">التقاط صورة</label>
-          <label for="galleryInput" class="btn btn-gold">من المعرض</label>
-          <button id="btnAiSettings" type="button" class="btn"><span id="aiDot" class="dot"></span><span>القراءة التلقائية</span></button>
-          <button id="btnPaste" type="button" class="btn">لصق نص</button>
-          <button id="btnReport" type="button" class="btn btn-sale">إقفال اليوم</button>
+          <button id="btnUndo" type="button" class="btn btn-sm" disabled>تراجع</button>
+          <button id="btnOpenReport" type="button" class="btn btn-sale btn-sm">إقفال اليوم / واتساب</button>
+          <button id="btnNewDayModal" type="button" class="btn btn-sm btn-danger">يوم جديد</button>
         </div>
       </div>
       <div class="meta-row">
         <label>التاريخ <input id="metaDate" type="date" /></label>
-        <label>المحل/الموظف <input id="metaShop" type="text" placeholder="مثال: أحمد" style="width:120px" /></label>
-        <label>الرصيد السابق <input id="metaPrevBal" type="text" inputmode="decimal" placeholder="0" style="width:100px" class="tabular" /></label>
-        <label>الواردات <input id="metaIncoming" type="text" inputmode="decimal" placeholder="0" style="width:82px" class="tabular" /></label>
-        <label>الرصيد الموجود <input id="metaActualBal" type="text" inputmode="decimal" placeholder="0" style="width:100px" class="tabular" /></label>
-        <button id="btnUndo" type="button" class="btn btn-sm" disabled>تراجع</button>
-        <button id="btnNewDay" type="button" class="btn btn-sm btn-danger">يوم جديد</button>
+        <label>المحل / الموظف <input id="metaShop" type="text" placeholder="مثال: فرع السوق" style="width:130px" /></label>
+        <label>رقم الورقة <input id="metaSheetNo" type="text" placeholder="0130" style="width:76px" class="tabular" /></label>
       </div>
     </header>
 
-    <!-- KPIs -->
-    <section class="kpis">
-      <div class="card kpi-sale">
-        <div class="kpi-lbl"><span>المبيعات (+)</span><span class="badge b-sale">بيع</span></div>
-        <div id="kpiSaleCash" class="kpi-val tabular">0.00 <small>ر.س</small></div>
-        <div id="kpiSaleSub" class="kpi-sub tabular">الوزن: 0.00 جم</div>
+    <!-- Live Summary KPIs (Always Visible) -->
+    <section class="summary-strip" aria-label="ملخص اليوم">
+      <div class="kpi k-sale" data-jump="sale">
+        <div class="kpi-lbl"><span>المبيعات</span><span class="badge b-sale">بيع</span></div>
+        <div id="kpiSaleAmt" class="kpi-val tabular">0 <small>ر.س</small></div>
+        <div id="kpiSaleW" class="kpi-sub tabular">0.00 جم • 0 صف</div>
       </div>
-      <div class="card kpi-buy">
-        <div class="kpi-lbl"><span>المشتريات (−)</span><span class="badge b-buy">شراء</span></div>
-        <div id="kpiBuyCash" class="kpi-val tabular">0.00 <small>ر.س</small></div>
-        <div id="kpiBuySub" class="kpi-sub tabular">الوزن: 0.00 جم</div>
+      <div class="kpi k-buy" data-jump="buy">
+        <div class="kpi-lbl"><span>المشتريات</span><span class="badge b-buy">شراء</span></div>
+        <div id="kpiBuyAmt" class="kpi-val tabular">0 <small>ر.س</small></div>
+        <div id="kpiBuyW" class="kpi-sub tabular">0.00 جم • 0 صف</div>
       </div>
-      <div class="card kpi-exp">
-        <div class="kpi-lbl"><span>الخرجيات (−)</span><span class="badge b-expense">خرجيات</span></div>
-        <div id="kpiExpCash" class="kpi-val tabular">0.00 <small>ر.س</small></div>
-        <div id="kpiExpSub" class="kpi-sub tabular">0 بند</div>
+      <div class="kpi k-out" data-jump="summary">
+        <div class="kpi-lbl"><span>المصروفات والشبكة</span><span class="badge b-other">خارج</span></div>
+        <div id="kpiOutAmt" class="kpi-val tabular">0 <small>ر.س</small></div>
+        <div id="kpiOutSub" class="kpi-sub tabular">أجور+مصاريف+شبكة</div>
       </div>
-      <div class="card kpi-cardp">
-        <div class="kpi-lbl"><span>الشبكة (−)</span><span class="badge b-card">شبكة</span></div>
-        <div id="kpiCardCash" class="kpi-val tabular">0.00 <small>ر.س</small></div>
-        <div id="kpiCardSub" class="kpi-sub tabular">مدى / بطاقة</div>
-      </div>
-      <div class="card kpi-net">
-        <div class="kpi-lbl"><span>صافي اليوم</span><span class="badge b-gold">صافي</span></div>
-        <div id="kpiNetCash" class="kpi-val tabular">0.00 <small>ر.س</small></div>
-        <div id="kpiNetSub" class="kpi-sub tabular">صافي وزن: 0.00 جم</div>
+      <div class="kpi k-req" data-jump="summary">
+        <div class="kpi-lbl"><span>الرصيد المطلوب</span><span class="badge b-gold">صافي</span></div>
+        <div id="kpiReqBal" class="kpi-val tabular">0 <small>ر.س</small></div>
+        <div id="kpiReqSub" class="kpi-sub tabular">صافي ذهب: 0.00 جم</div>
       </div>
     </section>
 
-    <!-- Tabs -->
-    <nav class="tabs no-print">
-      <button data-tab="work" type="button" class="btn tab-btn active">الورقة والجدول</button>
-      <button data-tab="recon" type="button" class="btn tab-btn">مطابقة الرصيد والأرقام</button>
-      <button data-tab="quick" type="button" class="btn tab-btn">جمع أعداد سريع</button>
-      <button data-tab="history" type="button" class="btn tab-btn">السجل (<span id="histCount">0</span>)</button>
+    <!-- Section Switcher Tabs -->
+    <nav class="nav-grid no-print" id="navTabs" role="tablist">
+      <button data-nav="sale" type="button" class="nav-btn active">المبيعات <span class="cnt" id="cnt-sale">0</span></button>
+      <button data-nav="buy" type="button" class="nav-btn">المشتريات <span class="cnt" id="cnt-buy">0</span></button>
+      <button data-nav="labor" type="button" class="nav-btn">الأجور <span class="cnt" id="cnt-labor">0</span></button>
+      <button data-nav="other" type="button" class="nav-btn">مصروفات أخرى <span class="cnt" id="cnt-other">0</span></button>
+      <button data-nav="worker" type="button" class="nav-btn">مصروفات عمال <span class="cnt" id="cnt-worker">0</span></button>
+      <button data-nav="est" type="button" class="nav-btn">مصروفات المؤسسة <span class="cnt" id="cnt-est">0</span></button>
+      <button data-nav="card" type="button" class="nav-btn">الشبكة <span class="cnt" id="cnt-card">0</span></button>
+      <button data-nav="summary" type="button" class="nav-btn">ملخص الورقة والمطابقة</button>
+      <button data-nav="history" type="button" class="nav-btn">السجل <span class="cnt" id="cnt-history">0</span></button>
     </nav>
 
-    <!-- TAB 1: WORKSPACE -->
-    <main id="tab-work" class="grid-main">
-      <!-- Image Panel -->
-      <section class="card img-card no-print">
-        <div class="img-toolbar">
-          <div class="seg">
-            <button data-tool="pan" type="button" class="tool-btn active">تحريك</button>
-            <button data-tool="pin-w" type="button" class="tool-btn">تحديد وزن</button>
-            <button data-tool="pin-a" type="button" class="tool-btn">تحديد مبلغ</button>
-          </div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap">
-            <button id="btnRuler" type="button" class="btn btn-sm">مسطرة</button>
-            <button id="btnEnhance" type="button" class="btn btn-sm">توضيح</button>
-            <button id="btnRotate" type="button" class="btn btn-sm">تدوير</button>
-            <button id="btnZoomIn" type="button" class="btn btn-sm">+</button>
-            <button id="btnZoomOut" type="button" class="btn btn-sm">−</button>
-            <button id="btnReset" type="button" class="btn btn-sm">ضبط</button>
-          </div>
-        </div>
-        <div id="viewport" class="viewport">
-          <div id="emptyState" class="empty-upload">
-            <div style="font-size:38px">📷</div>
-            <h2>صوّر الورقة بشكل مستقيم وإضاءة جيدة</h2>
-            <p>النظام يقسّم الورقة تلقائياً إلى <b>4 أجزاء مكبّرة</b> (المبيعات — المشتريات — الخرجيات/الشبكة — الإجماليات بالأسفل) لقراءة خط اليد العربي بدقة عالية.</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
-              <label for="cameraInput" class="btn btn-primary">فتح الكاميرا</label>
-              <label for="galleryInput" class="btn btn-gold">اختيار من الصور</label>
-            </div>
-            <button id="btnSetupInline" type="button" class="btn btn-sm">⚙️ إعداد مفتاح القراءة التلقائية</button>
-          </div>
-          <div id="stageWrap" class="stage-wrap hidden">
-            <div id="stage" class="stage">
-              <img id="ledgerImg" alt="صورة الورقة" draggable="false" />
-              <div id="pinLayer" class="pin-layer"></div>
-            </div>
-          </div>
-          <div id="ruler" class="ruler hidden" style="top:40%"></div>
-          <div id="imgBar" class="img-bar hidden">
-            <span id="zoomLbl" class="pill tabular">100%</span>
-            <label for="galleryInput" class="pill" style="cursor:pointer;color:var(--buy);font-weight:700">تغيير الصورة</label>
-          </div>
-        </div>
-
-        <div id="scanFooter" class="img-footer hidden">
-          <div id="scanStatus" class="hidden"></div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px">
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
-              <input id="chkSplitScan" type="checkbox" checked />
-              <span><b>قراءة دقيقة</b> (تقسيم ورقة الأعمدة الـ 4 وتكبير كل جدول)</span>
-            </label>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button id="btnScanNow" type="button" class="btn btn-primary" style="flex:1;min-height:42px;font-size:13.5px">✨ قراءة الورقة وجمع الكل بدقة</button>
-            <button id="btnScanCfg" type="button" class="btn btn-gold" style="min-height:42px">⚙️</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Entry + Table -->
-      <section style="display:flex;flex-direction:column;gap:12px">
-        <div class="card no-print">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
-            <strong id="formTitle">إضافة بند جديد</strong>
-            <button id="btnCancelEdit" type="button" class="btn btn-sm hidden">إلغاء التعديل</button>
-          </div>
-          <div class="pill-row">
-            <span style="font-size:12px;color:var(--muted)">القسم:</span>
-            <button data-type="sale" type="button" class="pill-btn b-sale">المبيعات</button>
-            <button data-type="buy" type="button" class="pill-btn">المشتريات</button>
-            <button data-type="expense" type="button" class="pill-btn">الخرجيات</button>
-            <button data-type="card" type="button" class="pill-btn">الشبكة</button>
-            <button data-type="work" type="button" class="pill-btn">وارد/شغل</button>
-          </div>
-          <form id="entryForm" class="form-grid">
-            <label class="field" id="weightField"><span>الوزن (جم)</span><input id="inWeight" type="text" inputmode="decimal" placeholder="12.50" class="tabular" /></label>
-            <label class="field"><span>المبلغ (ر.س)</span><input id="inAmount" type="text" inputmode="decimal" placeholder="4850" class="tabular" /></label>
-            <label class="field span-2"><span>التفاصيل</span><input id="inNote" type="text" placeholder="غوايش، طقم، أجور، مصروفات..." /></label>
-            <button type="submit" class="btn btn-primary span-2" style="height:40px" id="btnSubmit">إضافة</button>
-          </form>
-        </div>
-
-        <div class="card" style="padding:0;overflow:hidden">
-          <div class="no-print" style="padding:10px;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center">
-            <div style="display:flex;gap:5px;overflow-x:auto">
-              <button data-filter="all" type="button" class="btn btn-sm f-btn btn-gold">الكل</button>
-              <button data-filter="sale" type="button" class="btn btn-sm f-btn">المبيعات</button>
-              <button data-filter="buy" type="button" class="btn btn-sm f-btn">المشتريات</button>
-              <button data-filter="expense" type="button" class="btn btn-sm f-btn">الخرجيات</button>
-              <button data-filter="card" type="button" class="btn btn-sm f-btn">الشبكة</button>
-              <button data-filter="flagged" type="button" class="btn btn-sm f-btn">مراجعة</button>
-            </div>
-            <input id="searchInput" type="search" placeholder="بحث..." style="width:115px;padding:5px 8px;font-size:12px" />
-          </div>
-
-          <div class="tbl-wrap desktop-only">
-            <table>
-              <thead>
-                <tr><th>#</th><th>القسم</th><th>التفاصيل</th><th>الوزن (جم)</th><th>المبلغ (ر.س)</th><th>سعر/جم</th><th class="no-print">إجراء</th></tr>
-              </thead>
-              <tbody id="tbody"></tbody>
-              <tfoot id="tfoot"></tfoot>
-            </table>
-          </div>
-          <div id="mobileList" class="m-list mobile-only"></div>
-          <div id="emptyRows" style="padding:26px 14px;text-align:center;color:var(--muted);font-size:13px">لا توجد بنود بعد — صوّر الورقة ليقرأها النظام تلقائياً أو أضف بنداً يدوياً.</div>
-        </div>
-      </section>
-    </main>
-
-    <!-- TAB 2: RECONCILIATION -->
-    <section id="tab-recon" class="hidden" style="display:flex;flex-direction:column;gap:12px">
-      <div class="card">
-        <h3 style="margin:0 0 10px;font-size:15px">مطابقة مجاميع البنود مع المكتوب أسفل الورقة</h3>
-        <div id="reconGrid" class="recon-grid"></div>
+    <!-- VIEW: ACTIVE ENTRY SECTION (sale / buy / labor / other / worker / est / card) -->
+    <section id="view-section" class="card">
+      <div class="sec-head">
+        <h2>
+          <span id="secBadge" class="badge b-sale">المبيعات</span>
+          <span id="secTitle">إدخال المبيعات</span>
+        </h2>
+        <div id="secTotalText" class="sec-tot tabular"></div>
       </div>
-      <div class="card">
-        <h3 style="margin:0 0 10px;font-size:15px">حساب الرصيد المطلوب (مطابقة الصندوق)</h3>
-        <div id="drawerCalc" class="recon-grid"></div>
+
+      <form id="entryForm" class="entry-grid has-w">
+        <label class="field">
+          <span>المبلغ (ر.س)</span>
+          <input id="inAmount" type="text" inputmode="decimal" placeholder="مثال: 2000" class="tabular" autocomplete="off" />
+        </label>
+        <label class="field" id="weightField">
+          <span>الوزن (جم)</span>
+          <input id="inWeight" type="text" inputmode="decimal" placeholder="مثال: 3.80" class="tabular" autocomplete="off" />
+        </label>
+        <label class="field span-2">
+          <span>التفاصيل / البيان (اختياري)</span>
+          <input id="inNote" type="text" placeholder="مثال: غوايش، طقم، دبلة..." autocomplete="off" />
+        </label>
+        <button id="btnSubmit" type="submit" class="btn btn-primary span-2" style="height:44px">إضافة</button>
+      </form>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px">
+        <div id="liveHint" class="live-hint">يدعم الأرقام العربية (١٢٫٥) والإنجليزية (12.5) — اضغط Enter للإضافة السريعة.</div>
+        <button id="btnCancelEdit" type="button" class="btn btn-sm hidden">إلغاء التعديل</button>
       </div>
-      <div class="card">
-        <h3 style="margin:0 0 12px;font-size:14px">توزيع حركة المبالغ (ر.س)</h3>
-        <div id="cashBars"></div>
+
+      <div class="tbl-wrap" style="margin-top:12px;border:1px solid var(--border);border-radius:11px">
+        <table>
+          <thead id="secThead"></thead>
+          <tbody id="secTbody"></tbody>
+          <tfoot id="secTfoot"></tfoot>
+        </table>
+      </div>
+      <div id="secEmpty" class="row-empty">لا توجد صفوف في هذا القسم بعد — أدخل أول مبلغ بالأعلى.</div>
+    </section>
+
+    <!-- VIEW: FULL SHEET SUMMARY & DRAWER RECONCILIATION (EXACTLY MATCHES PAPER #0130) -->
+    <section id="view-summary" class="card hidden" style="display:flex;flex-direction:column;gap:12px">
+      <div class="sec-head" style="margin-bottom:0">
+        <h2>ملخص الورقة ومطابقة الرصيد</h2>
+        <div class="actions no-print">
+          <button id="btnCopyWaInline" type="button" class="btn btn-sale btn-sm">نسخ لواتساب</button>
+          <button id="btnCsvInline" type="button" class="btn btn-sm">تصدير Excel</button>
+          <button id="btnPrintInline" type="button" class="btn btn-sm">طباعة</button>
+          <button id="btnSaveSnapInline" type="button" class="btn btn-primary btn-sm">حفظ اليوم بالسجل</button>
+        </div>
+      </div>
+
+      <div class="sheet-grid">
+        <!-- RIGHT SIDE OF PAPER: SALES + INCOMING + PREVIOUS BALANCE -->
+        <div class="sheet-col">
+          <div class="sheet-title">الجانب الأول (الوارد)</div>
+          <div class="sheet-row">
+            <div class="lbl"><strong>إجمالي المبيعات</strong><small id="sumSaleCnt">0 صف</small></div>
+            <div class="val tabular" style="color:var(--sale)"><span id="sumSaleAmt">0.00</span> ر.س<small id="sumSaleW">0.00 جرام</small></div>
+          </div>
+          <div class="sheet-row">
+            <div class="lbl"><strong>الواردات</strong><small>مبالغ إضافية واردة</small></div>
+            <input id="inIncoming" type="text" inputmode="decimal" placeholder="0" class="sheet-in tabular" />
+          </div>
+          <div class="sheet-row">
+            <div class="lbl"><strong>الرصيد السابق</strong><small>بداية اليوم</small></div>
+            <input id="inPrevBal" type="text" inputmode="decimal" placeholder="0" class="sheet-in tabular" />
+          </div>
+          <div class="sheet-row total">
+            <div class="lbl"><strong>المجموع (الوارد)</strong><small>المبيعات + الواردات + السابق</small></div>
+            <div class="val tabular" id="sumRightTotal">0.00 ر.س</div>
+          </div>
+          <div class="sheet-row highlight">
+            <div class="lbl"><strong>الرصيد المطلوب</strong><small>المجموع − (المشتريات + المصروفات + الشبكة)</small></div>
+            <div class="val tabular" style="color:var(--gold);font-size:16.5px" id="sumReqBal">0.00 ر.س</div>
+          </div>
+        </div>
+
+        <!-- LEFT SIDE OF PAPER: PURCHASES + EXPENSES + CARD + ACTUAL BALANCE -->
+        <div class="sheet-col">
+          <div class="sheet-title">الجانب الثاني (الخارج)</div>
+          <div class="sheet-row">
+            <div class="lbl"><strong>إجمالي المشتريات</strong><small id="sumBuyCnt">0 صف</small></div>
+            <div class="val tabular" style="color:var(--buy)"><span id="sumBuyAmt">0.00</span> ر.س<small id="sumBuyW">0.00 جرام</small></div>
+          </div>
+          <div class="sheet-row">
+            <div class="lbl"><strong>أجور</strong><small id="sumLaborCnt">0 صف</small></div>
+            <div class="val tabular" id="sumLaborAmt">0.00 ر.س</div>
+          </div>
+          <div class="sheet-row">
+            <div class="lbl"><strong>مصروفات أخرى</strong><small id="sumOtherCnt">0 صف</small></div>
+            <div class="val tabular" id="sumOtherAmt">0.00 ر.س</div>
+          </div>
+          <div class="sheet-row">
+            <div class="lbl"><strong>مصروفات عمال</strong><small id="sumWorkerCnt">0 صف</small></div>
+            <div class="val tabular" id="sumWorkerAmt">0.00 ر.س</div>
+          </div>
+          <div class="sheet-row">
+            <div class="lbl"><strong>مصروفات مؤسسة</strong><small id="sumEstCnt">0 صف</small></div>
+            <div class="val tabular" id="sumEstAmt">0.00 ر.س</div>
+          </div>
+          <div class="sheet-row">
+            <div class="lbl"><strong>الشبكة</strong><small id="sumCardCnt">0 عملية</small></div>
+            <div class="val tabular" style="color:var(--cardpay)" id="sumCardAmt">0.00 ر.س</div>
+          </div>
+          <div class="sheet-row total">
+            <div class="lbl"><strong>المجموع (الخارج)</strong><small>المشتريات + كافة المصروفات + الشبكة</small></div>
+            <div class="val tabular" id="sumLeftTotal">0.00 ر.س</div>
+          </div>
+          <div class="sheet-row highlight">
+            <div class="lbl"><strong>الرصيد الموجود</strong><small>النقدية الفعلية في الصندوق</small></div>
+            <input id="inActualBal" type="text" inputmode="decimal" placeholder="0" class="sheet-in tabular" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawer Match Indicator -->
+      <div id="diffBox" class="diff-box neutral">أدخل «الرصيد السابق» و«الرصيد الموجود» لمطابقة الصندوق تلقائياً.</div>
+
+      <!-- Gold Weight Summary -->
+      <div class="card" style="box-shadow:none;background:var(--content);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px">
+        <div>وزن المبيعات: <strong class="tabular" id="sumGoldSale">0.00 جم</strong></div>
+        <div>وزن المشتريات: <strong class="tabular" id="sumGoldBuy">0.00 جم</strong></div>
+        <div>صافي وزن الذهب الخارج: <strong class="tabular" id="sumGoldNet">0.00 جم</strong></div>
+        <div>صافي ربح/حركة اليوم (بدون السابق): <strong class="tabular" id="sumDayNet">0.00 ر.س</strong></div>
       </div>
     </section>
 
-    <!-- TAB 3: QUICK SUM -->
-    <section id="tab-quick" class="hidden card" style="display:flex;flex-direction:column;gap:10px">
-      <h3 style="margin:0;font-size:15px">حاسبة جمع الأعداد السريعة</h3>
-      <p style="margin:0;font-size:12.5px;color:var(--muted)">الصق أرقاماً أو أوزاناً (يدعم ١٢٫٥ و + والأسطر المتعددة)</p>
-      <div class="seg" style="width:fit-content">
-        <button data-qunit="جم" type="button" class="qu-btn active">جم</button>
-        <button data-qunit="ر.س" type="button" class="qu-btn">ر.س</button>
-        <button data-qunit="عدد" type="button" class="qu-btn">عدد</button>
-      </div>
-      <textarea id="qsInput" rows="6" placeholder="١٢٫٥٠&#10;7.25&#10;24.8 + 15.10" class="tabular"></textarea>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-        <div class="kpi-val tabular" id="qsTotal" style="margin:0;color:var(--gold)">0.00 جم</div>
-        <div style="display:flex;gap:6px">
-          <button id="qsClear" type="button" class="btn btn-sm btn-danger">مسح</button>
-          <button id="qsSend" type="button" class="btn btn-sm btn-primary" disabled>إرسال لسجل اليوم</button>
-        </div>
-      </div>
-      <div id="qsChips" class="chips"></div>
-    </section>
-
-    <!-- TAB 4: HISTORY -->
-    <section id="tab-history" class="hidden card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-        <h3 style="margin:0;font-size:15px">سجل الأيام المحفوظة</h3>
-        <button id="btnSaveSnap" type="button" class="btn btn-sm btn-primary">حفظ إقفال اليوم</button>
+    <!-- VIEW: HISTORY -->
+    <section id="view-history" class="card hidden">
+      <div class="sec-head">
+        <h2>سجل الأيام المحفوظة</h2>
+        <button id="btnSaveSnapHist" type="button" class="btn btn-primary btn-sm">حفظ إقفال اليوم الآن</button>
       </div>
       <div id="historyList"></div>
     </section>
-  </div>
 
-  <!-- MODAL: AI Settings -->
-  <div id="aiModal" class="modal-bg hidden">
-    <div class="modal" style="max-width:540px">
-      <div class="modal-hdr"><strong>إعداد القراءة التلقائية (AI)</strong><button data-close="aiModal" type="button" class="btn btn-sm">✕</button></div>
-      <div class="modal-body">
-        <div class="scan-banner">المفتاح يُحفظ داخل جوالك فقط. يقرأ النظام <b>المبيعات والمشتريات والخرجيات والشبكة</b> بتقسيم الورقة إلى 4 أجزاء مكبّرة لزيادة دقة خط اليد العربي.</div>
-        <ol class="steps">
-          <li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> وأنشئ مفتاحاً.</li>
-          <li>الصقه هنا واضغط <b>حفظ واختبار</b>.</li>
-        </ol>
-        <label class="field">
-          <span>مفتاح Gemini API</span>
-          <div style="display:flex;gap:6px">
-            <input id="aiKeyInput" type="password" placeholder="AQ... أو AIza..." style="flex:1;direction:ltr;text-align:left" autocomplete="off" />
-            <button id="btnToggleKeyVis" type="button" class="btn btn-sm">إظهار</button>
-          </div>
-        </label>
-        <label class="field">
-          <span>النموذج</span>
-          <select id="aiModelSelect" style="direction:ltr;text-align:left">
-            <option value="gemini-3.6-flash">gemini-3.6-flash (الموصى به — الأفضل والأسرع)</option>
-            <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-          </select>
-        </label>
-        <label style="font-size:12.5px;display:flex;align-items:center;gap:6px;cursor:pointer">
-          <input id="aiAutoScanChk" type="checkbox" checked />
-          <span>اقرأ الورقة تلقائياً فور اختيار أو التقاط الصورة</span>
-        </label>
-        <div id="aiTestMsg" style="font-size:12.5px"></div>
-      </div>
-      <div class="modal-ftr">
-        <button id="btnClearKey" type="button" class="btn btn-sm btn-danger">مسح المفتاح</button>
+    <!-- Optional Reference Photo Viewer (Collapsed by default, NO AI) -->
+    <section class="card no-print">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-size:13px;font-weight:700;color:var(--muted)">عرض صورة الورقة أمامك أثناء الإدخال (اختياري)</span>
         <div style="display:flex;gap:6px">
-          <button data-close="aiModal" type="button" class="btn">إغلاق</button>
-          <button id="btnSaveAiKey" type="button" class="btn btn-primary">حفظ واختبار</button>
+          <label for="refPhotoInput" class="btn btn-sm">إظهار صورة</label>
+          <button id="btnToggleRef" type="button" class="btn btn-sm hidden">إخفاء</button>
+          <button id="btnClearRef" type="button" class="btn btn-sm btn-danger hidden">مسح</button>
         </div>
       </div>
-    </div>
+      <div id="refBody" class="ref-body hidden">
+        <div class="ref-img-wrap"><img id="refImg" alt="صورة مرجعية للورقة" /></div>
+      </div>
+    </section>
   </div>
 
-  <!-- MODAL: AI Scan Review (EDITABLE!) -->
-  <div id="scanReviewModal" class="modal-bg hidden">
-    <div class="modal">
-      <div class="modal-hdr">
-        <div>
-          <strong>مراجعة وتعديل نتيجة قراءة الورقة</strong>
-          <div id="srMeta" style="font-size:12px;color:var(--muted)"></div>
-        </div>
-        <button data-close="scanReviewModal" type="button" class="btn btn-sm">✕</button>
-      </div>
-      <div class="modal-body">
-        <div id="srSummary" class="sum-grid"></div>
-        <div id="srCrossCheck"></div>
-        <div style="font-size:12px;color:var(--muted)">تقدر تعدّل أي وزن أو مبلغ مباشرة داخل الجدول قبل الاعتماد:</div>
-        <div class="tbl-wrap" style="border:1px solid var(--border);border-radius:10px;max-height:300px">
-          <table>
-            <thead>
-              <tr><th><input id="srAllChk" type="checkbox" checked /></th><th>القسم</th><th>التفاصيل</th><th>الوزن</th><th>المبلغ</th></tr>
-            </thead>
-            <tbody id="srTbody"></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="modal-ftr">
-        <button data-close="scanReviewModal" type="button" class="btn">إلغاء</button>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button id="btnSrAppend" type="button" class="btn btn-gold">إضافة للسجل الحالي</button>
-          <button id="btnSrReplace" type="button" class="btn btn-primary">اعتماد واستبدال سجل اليوم</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Paste Modal -->
-  <div id="pasteModal" class="modal-bg hidden">
-    <div class="modal">
-      <div class="modal-hdr"><strong>لصق نص من الصورة</strong><button data-close="pasteModal" type="button" class="btn btn-sm">✕</button></div>
-      <div class="modal-body">
-        <textarea id="pasteArea" rows="6" placeholder="مثال:&#10;مبيع طقم  34.50 جم  14150 ريال&#10;مشترى كسر  14.20 جم  5040 ريال&#10;خرجيات يومية 1600 ريال&#10;الشبكة 6700 ريال"></textarea>
-        <div id="pastePreview" style="font-size:12.5px;color:var(--muted)"></div>
-      </div>
-      <div class="modal-ftr">
-        <button data-close="pasteModal" type="button" class="btn">إلغاء</button>
-        <button id="btnImportPaste" type="button" class="btn btn-primary" disabled>إضافة البنود</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Report Modal -->
+  <!-- MODAL: Report / WhatsApp -->
   <div id="reportModal" class="modal-bg hidden">
     <div class="modal">
       <div class="modal-hdr"><strong>تقرير إقفال اليوم</strong><button data-close="reportModal" type="button" class="btn btn-sm">✕</button></div>
       <div class="modal-body">
-        <label style="font-size:12.5px;display:flex;align-items:center;gap:6px"><input id="repDetails" type="checkbox" checked /> تضمين تفاصيل البنود</label>
+        <label style="font-size:12.5px;display:flex;align-items:center;gap:6px;cursor:pointer"><input id="repDetails" type="checkbox" checked /> تضمين تفاصيل كل صف في الرسالة</label>
         <pre id="repText" class="report"></pre>
       </div>
       <div class="modal-ftr">
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button id="btnCopyWa" type="button" class="btn btn-sale">نسخ لواتساب</button>
-          <button id="btnCsv" type="button" class="btn">تصدير Excel</button>
-          <button id="btnPrint" type="button" class="btn">طباعة</button>
+          <button id="btnCopyWaModal" type="button" class="btn btn-sale">نسخ لواتساب</button>
+          <button id="btnCsvModal" type="button" class="btn">تصدير Excel</button>
+          <button id="btnPrintModal" type="button" class="btn">طباعة</button>
         </div>
-        <button id="btnSaveSnap2" type="button" class="btn btn-primary">حفظ بالسجل</button>
+        <button id="btnSaveSnapModal" type="button" class="btn btn-primary">حفظ بالسجل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: New Day (with balance carry-over!) -->
+  <div id="newDayModal" class="modal-bg hidden">
+    <div class="modal" style="max-width:440px">
+      <div class="modal-hdr"><strong>بدء يوم جديد</strong><button data-close="newDayModal" type="button" class="btn btn-sm">✕</button></div>
+      <div class="modal-body">
+        <p style="margin:0;font-size:13.5px">هل تريد مسح صفوف اليوم الحالي وبدء ورقة جديدة؟</p>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;padding:9px 10px;border-radius:10px;background:var(--gold-bg);border:1px solid var(--gold-bd);cursor:pointer">
+          <input id="chkSaveBeforeNew" type="checkbox" checked />
+          <span>حفظ نسخة من اليوم الحالي في <b>السجل</b> قبل المسح</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;padding:9px 10px;border-radius:10px;background:var(--content);border:1px solid var(--border);cursor:pointer">
+          <input id="chkCarryBal" type="checkbox" checked />
+          <span>نقل الرصيد الموجود/المطلوب كـ <b>«الرصيد السابق»</b> لليوم الجديد</span>
+        </label>
+      </div>
+      <div class="modal-ftr">
+        <button data-close="newDayModal" type="button" class="btn">إلغاء</button>
+        <button id="btnConfirmNewDay" type="button" class="btn btn-primary">بدء يوم جديد</button>
       </div>
     </div>
   </div>
@@ -578,17 +493,19 @@
   <script>
   (() => {
     'use strict';
-    const SK = 'mizan_mobile_state_v3', HK = 'mizan_mobile_hist_v1', AIK = 'mizan_ai_cfg_v1';
-    const MODEL_FALLBACKS = ['gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
-    const META = {
-      sale:    { l: 'المبيعات',  cls: 'b-sale',    cash:  1, gold:  1, hasW: true },
-      buy:     { l: 'المشتريات', cls: 'b-buy',     cash: -1, gold: -1, hasW: true },
-      expense: { l: 'الخرجيات',  cls: 'b-expense', cash: -1, gold:  0, hasW: false },
-      card:    { l: 'الشبكة',    cls: 'b-card',    cash: -1, gold:  0, hasW: false },
-      work:    { l: 'وارد/شغل',  cls: 'b-work',    cash:  1, gold:  0, hasW: false }
+    const SK = 'mizan_manual_v4', HK = 'mizan_manual_hist_v4';
+    const SECTIONS = {
+      sale:   { label: 'المبيعات',        title: 'إدخال المبيعات',        badge: 'b-sale',   hasW: true,  sign:  1, phAmt: 'مثال: 2000', phNote: 'مثال: نص طقم، غوايش، دبلة...' },
+      buy:    { label: 'المشتريات',       title: 'إدخال المشتريات / الكسر', badge: 'b-buy',    hasW: true,  sign: -1, phAmt: 'مثال: 370',  phNote: 'مثال: دبلة مبروم، خاتم، كسر...' },
+      labor:  { label: 'الأجور',          title: 'إدخال الأجور',          badge: 'b-labor',  hasW: false, sign: -1, phAmt: 'مثال: 680',  phNote: 'مثال: أجور صياغة، سلاسل...' },
+      other:  { label: 'مصروفات أخرى',    title: 'إدخال مصروفات أخرى',    badge: 'b-other',  hasW: false, sign: -1, phAmt: 'مثال: 105',  phNote: 'مثال: مفاتيح، يومية، ضيافة...' },
+      worker: { label: 'مصروفات عمال',    title: 'إدخال مصروفات عمال',    badge: 'b-worker', hasW: false, sign: -1, phAmt: 'مثال: 500',  phNote: 'مثال: سلفة، راتب...' },
+      est:    { label: 'مصروفات المؤسسة', title: 'إدخال مصروفات المؤسسة', badge: 'b-est',    hasW: false, sign: -1, phAmt: 'مثال: 1400', phNote: 'مثال: أغراض، صرف فكة، إيجار...' },
+      card:   { label: 'الشبكة',          title: 'إدخال الشبكة (مدى)',    badge: 'b-card',   hasW: false, sign: -1, phAmt: 'مثال: 6700', phNote: 'مثال: إجمالي جهاز مدى، دفعة...' }
     };
+    const SEC_KEYS = Object.keys(SECTIONS);
+
     const DM = { '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9' };
-    const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
     const toEn = s => String(s || '').replace(/[٠-٩۰-۹]/g, c => DM[c] || c);
     const parseNum = raw => {
       if (typeof raw === 'number') return Number.isFinite(raw) && raw >= 0 ? raw : 0;
@@ -600,817 +517,518 @@
       return Number.isFinite(n) && n >= 0 ? n : 0;
     };
     const fmt = (n, d = 2) => (Number.isFinite(n) ? n : 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-
-    let state = {
-      date: today(), shop: '', prevBal: '', incoming: '', actualBal: '',
-      items: [], img: null,
-      paperTotals: null // { salesAmt, salesW, buyAmt, buyW, labor, otherExp, workerExp, estExp, card, prevBal, incoming, requiredBal, actualBal }
+    const fmtMoney = n => {
+      const val = Number.isFinite(n) ? n : 0;
+      return Math.abs(val - Math.round(val)) < 0.005 ? fmt(val, 0) : fmt(val, 2);
     };
-    let aiCfg = { key: '', model: 'gemini-3.6-flash', autoScan: true, splitScan: true };
-    let hist = [], undo = [];
-    let selType = 'sale', filter = 'all', q = '', tool = 'pan', editId = null, pendPin = null, actPin = null;
-    let view = { z: 1, px: 0, py: 0, r: 0, enh: false, ruler: false, bw: 0, bh: 0 };
-    let parsedList = [], scanResults = [], scanPaperTotals = null, scanDateHint = null, scanNote = '', qsUnit = 'جم', qsItems = [];
-    let isScanning = false;
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const uid = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+
+    const emptyRows = () => ({ sale: [], buy: [], labor: [], other: [], worker: [], est: [], card: [] });
+    let state = {
+      date: today(), shop: '', sheetNo: '',
+      incoming: '', prevBal: '', actualBal: '',
+      rows: emptyRows()
+    };
+    let hist = [];
+    let undoStack = [];
+    let activeNav = 'sale';
+    let editCtx = null; // { sec, id }
 
     const $ = id => document.getElementById(id);
     const toast = msg => {
       const el = document.createElement('div');
       el.className = 'toast'; el.textContent = msg;
       $('toastWrap').appendChild(el);
-      setTimeout(() => el.remove(), 3000);
+      setTimeout(() => el.remove(), 2200);
     };
-    const save = () => {
-      try { localStorage.setItem(SK, JSON.stringify(state)); }
-      catch (_) { try { localStorage.setItem(SK, JSON.stringify({ ...state, img: null })); } catch (__) {} }
-    };
-    const saveAiCfg = () => { try { localStorage.setItem(AIK, JSON.stringify(aiCfg)); } catch (_) {} updateAiDot(); };
+    const save = () => { try { localStorage.setItem(SK, JSON.stringify(state)); } catch (_) {} };
     const load = () => {
       try {
-        const s = JSON.parse(localStorage.getItem(SK) || localStorage.getItem('mizan_mobile_state_v2') || localStorage.getItem('mizan_mobile_state_v1'));
-        if (s && Array.isArray(s.items)) state = { ...state, ...s };
-      } catch (_) {}
-      try { const h = JSON.parse(localStorage.getItem(HK)); if (Array.isArray(h)) hist = h; } catch (_) {}
-      try { const a = JSON.parse(localStorage.getItem(AIK)); if (a && typeof a === 'object') aiCfg = { ...aiCfg, ...a }; } catch (_) {}
-    };
-    const updateAiDot = () => $('aiDot').classList.toggle('on', !!(aiCfg.key && aiCfg.key.trim().length > 10));
-    const pushUndo = () => { undo.push(JSON.stringify(state.items)); if (undo.length > 20) undo.shift(); $('btnUndo').disabled = !undo.length; };
-
-    function stats(items) {
-      let sw = 0, bw = 0, sc = 0, bc = 0, ec = 0, cc = 0, wc = 0, expCount = 0, cardCount = 0, fCount = 0;
-      const flags = {};
-      for (const it of items) {
-        const w = +it.weight || 0, a = +it.amount || 0;
-        if (it.type === 'sale') { sw += w; sc += a; }
-        else if (it.type === 'buy') { bw += w; bc += a; }
-        else if (it.type === 'expense') { ec += a; expCount++; }
-        else if (it.type === 'card') { cc += a; cardCount++; }
-        else if (it.type === 'work') { wc += a; }
-
-        if (it.uncertain) { flags[it.id] = 'غير واضح — راجع الورقة'; fCount++; }
-        else if ((it.type === 'sale' || it.type === 'buy') && w > 0 && a > 0) {
-          const ppg = a / w;
-          if (ppg < 220 || ppg > 900) { flags[it.id] = `سعر/جم (${fmt(ppg, 0)}) — تأكد من الرقم`; fCount++; }
+        const s = JSON.parse(localStorage.getItem(SK));
+        if (s && s.rows) {
+          state = { ...state, ...s, rows: { ...emptyRows(), ...s.rows } };
         }
+      } catch (_) {}
+      try {
+        const h = JSON.parse(localStorage.getItem(HK));
+        if (Array.isArray(h)) hist = h;
+      } catch (_) {}
+    };
+    const pushUndo = () => {
+      undoStack.push(JSON.stringify(state.rows));
+      if (undoStack.length > 25) undoStack.shift();
+      $('btnUndo').disabled = undoStack.length === 0;
+    };
+
+    function calcTotals() {
+      const t = {};
+      for (const k of SEC_KEYS) {
+        const list = state.rows[k] || [];
+        t[k] = {
+          count: list.length,
+          amt: list.reduce((s, r) => s + (+r.amount || 0), 0),
+          w: list.reduce((s, r) => s + (+r.weight || 0), 0)
+        };
       }
-      const inCash = sc + wc;
-      const outCash = bc + ec + cc;
-      const netCash = inCash - outCash;
-      const netW = sw - bw;
-      return { sw, bw, netW, sc, bc, ec, cc, wc, expCount, cardCount, inCash, outCash, netCash, fCount, flags };
+      const incoming = parseNum(state.incoming);
+      const prevBal = parseNum(state.prevBal);
+      const actualBal = parseNum(state.actualBal);
+      const allOutNoBuy = t.labor.amt + t.other.amt + t.worker.amt + t.est.amt + t.card.amt;
+      const rightTotal = t.sale.amt + incoming + prevBal;
+      const leftTotal = t.buy.amt + allOutNoBuy;
+      const reqBal = rightTotal - leftTotal;
+      const dayNet = (t.sale.amt + incoming) - leftTotal;
+      const netGold = t.sale.w - t.buy.w;
+      return { t, incoming, prevBal, actualBal, allOutNoBuy, rightTotal, leftTotal, reqBal, dayNet, netGold };
     }
 
-    function diffBadge(calc, written, unit) {
-      if (!written || written <= 0) return '';
-      const d = calc - written;
-      if (Math.abs(d) < 0.15) return `<div class="chk-line chk-ok">✓ مطابق للمكتوب (${fmt(written, unit === 'جم' ? 2 : 0)})</div>`;
-      return `<div class="chk-line chk-diff">⚠ المكتوب: ${fmt(written, unit === 'جم' ? 2 : 0)} (فرق ${d > 0 ? '+' : ''}${fmt(d, unit === 'جم' ? 2 : 0)})</div>`;
+    function priceFlag(sec, amount, weight) {
+      if (!SECTIONS[sec].hasW || amount <= 0 || weight <= 0) return '';
+      const ppg = amount / weight;
+      if (sec === 'sale' && (ppg < 280 || ppg > 850)) return `سعر/جم غير معتاد (${fmt(ppg, 0)})`;
+      if (sec === 'buy' && (ppg < 200 || ppg > 600)) return `سعر/جم غير معتاد (${fmt(ppg, 0)})`;
+      return '';
     }
 
-    function render() {
-      updateAiDot();
-      const st = stats(state.items);
+    function renderAll() {
+      const c = calcTotals();
+
+      // Header meta
       $('metaDate').value = state.date;
       if (document.activeElement !== $('metaShop')) $('metaShop').value = state.shop || '';
-      if (document.activeElement !== $('metaPrevBal')) $('metaPrevBal').value = state.prevBal || '';
-      if (document.activeElement !== $('metaIncoming')) $('metaIncoming').value = state.incoming || '';
-      if (document.activeElement !== $('metaActualBal')) $('metaActualBal').value = state.actualBal || '';
-      $('chkSplitScan').checked = aiCfg.splitScan !== false;
+      if (document.activeElement !== $('metaSheetNo')) $('metaSheetNo').value = state.sheetNo || '';
 
-      $('kpiSaleCash').innerHTML = `${fmt(st.sc, 0)} <small>ر.س</small>`;
-      $('kpiSaleSub').textContent = `الوزن: ${fmt(st.sw)} جم`;
-      $('kpiBuyCash').innerHTML = `${fmt(st.bc, 0)} <small>ر.س</small>`;
-      $('kpiBuySub').textContent = `الوزن: ${fmt(st.bw)} جم`;
-      $('kpiExpCash').innerHTML = `${fmt(st.ec, 0)} <small>ر.س</small>`;
-      $('kpiExpSub').textContent = `${st.expCount} بند`;
-      $('kpiCardCash').innerHTML = `${fmt(st.cc, 0)} <small>ر.س</small>`;
-      $('kpiCardSub').textContent = `${st.cardCount} عملية`;
-      $('kpiNetCash').innerHTML = `${fmt(st.netCash, 0)} <small>ر.س</small>`;
-      $('kpiNetCash').style.color = st.netCash < 0 ? 'var(--buy)' : 'var(--text)';
-      $('kpiNetSub').textContent = `صافي وزن: ${fmt(st.netW)} جم` + (st.fCount ? ` • ${st.fCount} مراجعة` : '');
+      // Top KPIs
+      $('kpiSaleAmt').innerHTML = `${fmtMoney(c.t.sale.amt)} <small>ر.س</small>`;
+      $('kpiSaleW').textContent = `${fmt(c.t.sale.w)} جم • ${c.t.sale.count} صف`;
+      $('kpiBuyAmt').innerHTML = `${fmtMoney(c.t.buy.amt)} <small>ر.س</small>`;
+      $('kpiBuyW').textContent = `${fmt(c.t.buy.w)} جم • ${c.t.buy.count} صف`;
+      $('kpiOutAmt').innerHTML = `${fmtMoney(c.allOutNoBuy)} <small>ر.س</small>`;
+      $('kpiOutSub').textContent = `أجور ${fmtMoney(c.t.labor.amt)} • مصاريف ${fmtMoney(c.t.other.amt + c.t.worker.amt + c.t.est.amt)} • شبكة ${fmtMoney(c.t.card.amt)}`;
+      $('kpiReqBal').innerHTML = `${fmtMoney(c.reqBal)} <small>ر.س</small>`;
+      $('kpiReqBal').style.color = c.reqBal < 0 ? 'var(--buy)' : 'var(--text)';
+      $('kpiReqSub').textContent = `صافي ذهب: ${fmt(c.netGold)} جم`;
 
-      const ql = toEn(q).trim().toLowerCase();
-      const rows = state.items.map((it, i) => ({ it, i })).filter(({ it }) => {
-        if (filter === 'flagged' && !st.flags[it.id]) return false;
-        if (filter !== 'all' && filter !== 'flagged' && it.type !== filter) return false;
-        if (ql && !`${it.note} ${(META[it.type] || META.sale).l}`.toLowerCase().includes(ql)) return false;
-        return true;
-      });
-      $('emptyRows').classList.toggle('hidden', state.items.length > 0);
-      let sw = 0, sc = 0;
-      $('tbody').innerHTML = rows.map(({ it, i }) => {
-        const m = META[it.type] || META.sale;
-        const ppg = m.hasW && it.weight > 0 && it.amount > 0 ? it.amount / it.weight : 0;
-        const fl = st.flags[it.id];
-        sw += +it.weight || 0; sc += (+it.amount || 0) * m.cash;
-        return `<tr data-id="${it.id}" class="${it.id === actPin || it.id === editId ? 'hl' : (fl ? 'flag' : '')}">
-          <td class="tabular"><b>${i + 1}</b></td>
-          <td><span class="badge ${m.cls}">${m.l}</span></td>
-          <td>${esc(it.note || '—')}${fl ? `<div style="color:var(--buy);font-size:11.5px">⚠ ${esc(fl)}</div>` : ''}</td>
-          <td class="tabular"><b>${it.weight > 0 ? fmt(it.weight) : '—'}</b></td>
-          <td class="tabular" style="color:${m.cash < 0 ? 'var(--buy)' : 'inherit'}"><b>${it.amount > 0 ? (m.cash < 0 ? '−' : '') + fmt(it.amount, 0) : '—'}</b></td>
-          <td class="tabular">${ppg > 0 ? fmt(ppg, 0) : '—'}</td>
-          <td class="no-print" style="white-space:nowrap">
-            <button data-act="edit" type="button" class="btn btn-sm">تعديل</button>
-            <button data-act="del" type="button" class="btn btn-sm btn-danger">✕</button>
-          </td></tr>`;
-      }).join('');
-      $('tfoot').innerHTML = rows.length ? `<tr><th colspan="3">إجمالي (${rows.length})</th><th class="tabular">${fmt(sw)} جم</th><th class="tabular">${fmt(sc, 0)} ر.س</th><th colspan="2"></th></tr>` : '';
+      // Nav counts & active tab
+      for (const k of SEC_KEYS) $('cnt-' + k).textContent = c.t[k].count;
+      $('cnt-history').textContent = hist.length;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === activeNav));
 
-      $('mobileList').innerHTML = rows.map(({ it, i }) => {
-        const m = META[it.type] || META.sale;
-        const ppg = m.hasW && it.weight > 0 && it.amount > 0 ? it.amount / it.weight : 0;
-        const fl = st.flags[it.id];
-        return `<div data-id="${it.id}" class="m-item ${it.id === actPin || it.id === editId ? 'hl' : (fl ? 'flag' : '')}">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-            <div style="display:flex;gap:6px;align-items:center"><b>#${i + 1}</b><span class="badge ${m.cls}">${m.l}</span></div>
-            <div style="display:flex;gap:4px"><button data-act="edit" type="button" class="btn btn-sm">تعديل</button><button data-act="del" type="button" class="btn btn-sm btn-danger">حذف</button></div>
-          </div>
-          <div class="m-grid">
-            <div class="m-box"><small>الوزن</small><b class="tabular">${it.weight > 0 ? fmt(it.weight) + ' جم' : '—'}</b></div>
-            <div class="m-box"><small>المبلغ</small><b class="tabular" style="color:${m.cash < 0 ? 'var(--buy)' : 'inherit'}">${it.amount > 0 ? (m.cash < 0 ? '−' : '') + fmt(it.amount, 0) : '—'}</b></div>
-            <div class="m-box"><small>سعر/جم</small><b class="tabular">${ppg > 0 ? fmt(ppg, 0) : '—'}</b></div>
-          </div>
-          ${it.note || fl ? `<div style="font-size:12px;color:var(--muted)">${esc(it.note || '')} ${fl ? `<span style="color:var(--buy)">⚠ ${esc(fl)}</span>` : ''}</div>` : ''}
-        </div>`;
-      }).join('');
+      const isSec = SEC_KEYS.includes(activeNav);
+      $('view-section').classList.toggle('hidden', !isSec);
+      $('view-summary').classList.toggle('hidden', activeNav !== 'summary');
+      $('view-history').classList.toggle('hidden', activeNav !== 'history');
 
-      // Reconciliation Tab
-      const pt = state.paperTotals || {};
-      const expWritten = (parseNum(pt.labor) + parseNum(pt.otherExp) + parseNum(pt.workerExp) + parseNum(pt.estExp));
-      $('reconGrid').innerHTML = `
-        <div class="recon-box"><small>إجمالي المبيعات (ر.س)</small><strong class="tabular" style="color:var(--sale)">${fmt(st.sc, 0)} ر.س</strong>${diffBadge(st.sc, pt.salesAmt, 'ر.س')}</div>
-        <div class="recon-box"><small>وزن المبيعات (جم)</small><strong class="tabular">${fmt(st.sw)} جم</strong>${diffBadge(st.sw, pt.salesW, 'جم')}</div>
-        <div class="recon-box"><small>إجمالي المشتريات (ر.س)</small><strong class="tabular" style="color:var(--buy)">${fmt(st.bc, 0)} ر.س</strong>${diffBadge(st.bc, pt.buyAmt, 'ر.س')}</div>
-        <div class="recon-box"><small>وزن المشتريات (جم)</small><strong class="tabular">${fmt(st.bw)} جم</strong>${diffBadge(st.bw, pt.buyW, 'جم')}</div>
-        <div class="recon-box"><small>إجمالي الخرجيات (ر.س)</small><strong class="tabular" style="color:var(--exp)">${fmt(st.ec, 0)} ر.س</strong>${diffBadge(st.ec, expWritten, 'ر.س')}</div>
-        <div class="recon-box"><small>الشبكة (ر.س)</small><strong class="tabular" style="color:var(--card-pay)">${fmt(st.cc, 0)} ر.س</strong>${diffBadge(st.cc, pt.card, 'ر.س')}</div>`;
-
-      const prevB = parseNum(state.prevBal) || parseNum(pt.prevBal);
-      const inc = parseNum(state.incoming) || parseNum(pt.incoming);
-      const actB = parseNum(state.actualBal) || parseNum(pt.actualBal);
-      const totalRight = st.sc + st.wc + inc + prevB;
-      const totalLeft = st.bc + st.ec + st.cc;
-      const reqBal = totalRight - totalLeft;
-      $('drawerCalc').innerHTML = `
-        <div class="recon-box"><small>مجموع الوارد (مبيعات+واردات+سابق)</small><strong class="tabular">${fmt(totalRight, 0)} ر.س</strong></div>
-        <div class="recon-box"><small>مجموع الخارج (مشتريات+خرجيات+شبكة)</small><strong class="tabular">${fmt(totalLeft, 0)} ر.س</strong></div>
-        <div class="recon-box" style="border-color:var(--gold-bd);background:var(--gold-bg)"><small>الرصيد المطلوب (الحسابي)</small><strong class="tabular" style="color:var(--gold)">${fmt(reqBal, 0)} ر.س</strong>${actB > 0 ? diffBadge(reqBal, actB, 'ر.س') : ''}</div>`;
-
-      const cRows = [
-        { l: 'المبيعات (+)', v: st.sc, c: 'var(--sale)' },
-        { l: 'المشتريات (−)', v: st.bc, c: 'var(--buy)' },
-        { l: 'الخرجيات (−)', v: st.ec, c: 'var(--exp)' },
-        { l: 'الشبكة (−)', v: st.cc, c: 'var(--card-pay)' }
-      ];
-      const maxC = Math.max(...cRows.map(x => x.v), 1);
-      $('cashBars').innerHTML = cRows.map(x => `<div class="bar-row"><div class="bar-top"><b>${x.l}</b><b class="tabular">${fmt(x.v, 0)} ر.س</b></div><div class="bar-track"><div class="bar-fill" style="width:${x.v > 0 ? Math.max(x.v / maxC * 100, 3) : 0}%;background:${x.c}"></div></div></div>`).join('');
-
-      // History
-      $('histCount').textContent = hist.length;
-      $('historyList').innerHTML = hist.length ? hist.map(h => `<div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <div><b class="tabular">${esc(h.date)}</b> ${h.shop ? `<span class="badge b-gold">${esc(h.shop)}</span>` : ''}<div style="font-size:12px;color:var(--muted)" class="tabular">${h.count} بند • ${fmt(h.netCash, 0)} ر.س</div></div>
-        <div style="display:flex;gap:5px"><button data-hl="${h.id}" type="button" class="btn btn-sm">فتح</button><button data-hd="${h.id}" type="button" class="btn btn-sm btn-danger">حذف</button></div>
-      </div>`).join('') : '<div style="color:var(--muted);font-size:13px">لا توجد أيام محفوظة بعد.</div>';
-
-      renderPins();
+      if (isSec) renderSection(activeNav, c.t[activeNav]);
+      renderSummary(c);
+      renderHistory();
     }
 
-    function renderPins() {
-      if (!state.img) { $('pinLayer').innerHTML = ''; return; }
-      const out = [];
-      state.items.forEach((it, i) => {
-        if (!it.pin) return;
-        const bg = it.type === 'buy' ? 'var(--buy)' : it.type === 'expense' ? 'var(--exp)' : it.type === 'card' ? 'var(--card-pay)' : 'var(--gold)';
-        out.push(`<div data-pid="${it.id}" class="pin ${it.id === actPin ? 'active' : ''}" style="left:${it.pin.x}%;top:${it.pin.y}%;background:${bg};color:${it.type === 'sale' ? '#1c1917' : '#fff'};transform:translate(-50%,-50%) rotate(${-view.r}deg)">${i + 1}</div>`);
-      });
-      if (pendPin) out.push(`<div class="pin active" style="left:${pendPin.x}%;top:${pendPin.y}%;background:var(--primary);color:var(--primary-fg);transform:translate(-50%,-50%) rotate(${-view.r}deg)">+</div>`);
-      $('pinLayer').innerHTML = out.join('');
-    }
+    function renderSection(sec, tot) {
+      const cfg = SECTIONS[sec];
+      $('secBadge').className = `badge ${cfg.badge}`;
+      $('secBadge').textContent = cfg.label;
+      $('secTitle').textContent = (editCtx && editCtx.sec === sec) ? `تعديل صف في ${cfg.label}` : cfg.title;
+      $('secTotalText').textContent = cfg.hasW
+        ? `الإجمالي: ${fmtMoney(tot.amt)} ر.س  |  ${fmt(tot.w)} جم`
+        : `الإجمالي: ${fmtMoney(tot.amt)} ر.س`;
 
-    function setScanStatus(html, cls = '') {
-      const box = $('scanStatus');
-      if (!html) { box.classList.add('hidden'); box.innerHTML = ''; return; }
-      box.className = `scan-banner ${cls}`; box.innerHTML = html; box.classList.remove('hidden');
-    }
+      const form = $('entryForm');
+      form.className = `entry-grid ${cfg.hasW ? 'has-w' : 'no-w'}`;
+      $('weightField').classList.toggle('hidden', !cfg.hasW);
+      $('inAmount').placeholder = cfg.phAmt;
+      $('inNote').placeholder = cfg.phNote;
+      $('btnSubmit').textContent = (editCtx && editCtx.sec === sec) ? 'حفظ التعديل' : 'إضافة';
+      $('btnCancelEdit').classList.toggle('hidden', !(editCtx && editCtx.sec === sec));
+      updateLiveHint();
 
-    function fitImg() {
-      const vp = $('viewport'), img = $('ledgerImg');
-      if (!img.naturalWidth || !vp.clientWidth) return;
-      const sc = Math.min((vp.clientWidth - 16) / img.naturalWidth, (vp.clientHeight - 16) / img.naturalHeight, 1.3);
-      view.bw = img.naturalWidth * sc; view.bh = img.naturalHeight * sc;
-      img.style.width = view.bw + 'px'; img.style.height = view.bh + 'px';
-      view.z = 1; view.px = 0; view.py = 0; view.r = 0; applyView();
-    }
-    function applyView() {
-      $('stage').style.transform = `translate(${view.px}px,${view.py}px) scale(${view.z}) rotate(${view.r}deg)`;
-      $('zoomLbl').textContent = Math.round(view.z * 100) + '%';
-      $('ledgerImg').classList.toggle('img-enhanced', view.enh);
-      renderPins();
-    }
-    function loadImg(url, onReady) {
-      const img = $('ledgerImg');
-      img.onerror = () => toast('تعذر عرض الصورة — جرّب JPG أو PNG');
-      img.onload = () => {
-        state.img = url;
-        $('emptyState').classList.add('hidden'); $('stageWrap').classList.remove('hidden');
-        $('imgBar').classList.remove('hidden'); $('scanFooter').classList.remove('hidden');
-        fitImg(); save(); renderPins(); if (onReady) onReady();
-      };
-      img.src = url;
-    }
+      const rows = state.rows[sec] || [];
+      $('secEmpty').classList.toggle('hidden', rows.length > 0);
 
-    // Keep SHARP high-resolution JPEG (2400px, q=0.92) for thin blue handwritten Arabic digits!
-    function prepareHighResImage(file) {
-      return new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onerror = () => reject(new Error('تعذر قراءة الصورة'));
-        r.onload = ev => {
-          const tmp = new Image();
-          tmp.onerror = () => resolve(ev.target.result);
-          tmp.onload = () => {
-            const MAX = 2400;
-            let w = tmp.naturalWidth, h = tmp.naturalHeight;
-            if (w > MAX || h > MAX) { const s = Math.min(MAX / w, MAX / h); w = Math.round(w * s); h = Math.round(h * s); }
-            const c = document.createElement('canvas'); c.width = w; c.height = h;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(tmp, 0, 0, w, h);
-            resolve(c.toDataURL('image/jpeg', 0.92));
-          };
-          tmp.src = ev.target.result;
-        };
-        r.readAsDataURL(file);
-      });
-    }
-
-    function cropDataUrl(imgEl, x0, y0, x1, y1, enhance = true) {
-      const sw = imgEl.naturalWidth, sh = imgEl.naturalHeight;
-      const sx = Math.max(0, Math.round(sw * x0)), sy = Math.max(0, Math.round(sh * y0));
-      const cw = Math.max(10, Math.round(sw * (x1 - x0))), ch = Math.max(10, Math.round(sh * (y1 - y0)));
-      // Upscale small crops so Gemini reads thin handwritten digits cleanly
-      const scale = Math.min(2.2, Math.max(1, 1200 / Math.max(cw, 1)));
-      const c = document.createElement('canvas');
-      c.width = Math.round(cw * scale); c.height = Math.round(ch * scale);
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-      if (enhance) ctx.filter = 'contrast(1.32) brightness(1.04)';
-      ctx.drawImage(imgEl, sx, sy, cw, ch, 0, 0, c.width, c.height);
-      return c.toDataURL('image/jpeg', 0.92);
-    }
-
-    function dataUrlToInline(dataUrl) {
-      const m = String(dataUrl || '').match(/^data:([^;]+);base64,(.+)$/);
-      if (!m) throw new Error('صيغة الصورة غير صالحة');
-      return { mime_type: m[1], data: m[2] };
-    }
-
-    async function callGemini(model, key, parts) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.0 }
-        })
-      });
-      if (!res.ok) {
-        let msg = `HTTP ${res.status}`;
-        try { const ej = await res.json(); msg = ej?.error?.message || msg; } catch (_) {}
-        const e = new Error(msg); e.status = res.status; throw e;
+      if (cfg.hasW) {
+        $('secThead').innerHTML = `<tr><th style="width:42px">#</th><th>المبلغ (ر.س)</th><th>الوزن (جم)</th><th>سعر/جم</th><th>التفاصيل</th><th style="width:105px">إجراء</th></tr>`;
+        $('secTbody').innerHTML = rows.map((r, i) => {
+          const ppg = r.weight > 0 && r.amount > 0 ? r.amount / r.weight : 0;
+          const fl = priceFlag(sec, r.amount, r.weight);
+          const isEd = editCtx && editCtx.id === r.id;
+          return `<tr data-id="${r.id}" class="${isEd ? 'editing' : (fl ? 'flagged' : '')}">
+            <td class="tabular"><b>${i + 1}</b></td>
+            <td class="tabular"><b>${fmtMoney(r.amount)}</b></td>
+            <td class="tabular"><b>${r.weight > 0 ? fmt(r.weight) : '—'}</b></td>
+            <td class="tabular" style="color:${fl ? 'var(--buy)' : 'var(--muted)'}">${ppg > 0 ? fmt(ppg, 0) : '—'}</td>
+            <td>${esc(r.note || '—')}${fl ? `<div style="font-size:11.5px;color:var(--buy)">⚠ ${fl}</div>` : ''}</td>
+            <td><div class="row-acts"><button data-act="edit" type="button" class="btn btn-sm">تعديل</button><button data-act="del" type="button" class="btn btn-sm btn-danger">حذف</button></div></td>
+          </tr>`;
+        }).join('');
+        $('secTfoot').innerHTML = rows.length
+          ? `<tr><th>${rows.length}</th><th class="tabular">${fmtMoney(tot.amt)} ر.س</th><th class="tabular">${fmt(tot.w)} جم</th><th class="tabular">${tot.w > 0 ? fmt(tot.amt / tot.w, 0) : '—'}</th><th colspan="2">المجموع</th></tr>`
+          : '';
+      } else {
+        $('secThead').innerHTML = `<tr><th style="width:42px">#</th><th>المبلغ (ر.س)</th><th>التفاصيل / البيان</th><th style="width:105px">إجراء</th></tr>`;
+        $('secTbody').innerHTML = rows.map((r, i) => {
+          const isEd = editCtx && editCtx.id === r.id;
+          return `<tr data-id="${r.id}" class="${isEd ? 'editing' : ''}">
+            <td class="tabular"><b>${i + 1}</b></td>
+            <td class="tabular"><b>${fmtMoney(r.amount)}</b></td>
+            <td>${esc(r.note || '—')}</td>
+            <td><div class="row-acts"><button data-act="edit" type="button" class="btn btn-sm">تعديل</button><button data-act="del" type="button" class="btn btn-sm btn-danger">حذف</button></div></td>
+          </tr>`;
+        }).join('');
+        $('secTfoot').innerHTML = rows.length
+          ? `<tr><th>${rows.length}</th><th class="tabular">${fmtMoney(tot.amt)} ر.س</th><th colspan="2">المجموع</th></tr>`
+          : '';
       }
-      const data = await res.json();
-      return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
     }
 
-    async function callGeminiWithFallback(parts) {
-      const key = (aiCfg.key || '').trim();
-      if (!key) throw new Error('NO_KEY');
-      const order = [aiCfg.model, ...MODEL_FALLBACKS].filter((v, i, a) => v && a.indexOf(v) === i);
-      let lastErr = null;
-      for (const model of order) {
-        try {
-          const text = await callGemini(model, key, parts);
-          if (text) return { text, model };
-        } catch (err) {
-          lastErr = err;
-          if (err.status === 401 || err.status === 403) throw err;
-        }
+    function updateLiveHint() {
+      const hint = $('liveHint');
+      if (!SEC_KEYS.includes(activeNav)) return;
+      const cfg = SECTIONS[activeNav];
+      const a = parseNum($('inAmount').value);
+      const w = cfg.hasW ? parseNum($('inWeight').value) : 0;
+      if (cfg.hasW && a > 0 && w > 0) {
+        const ppg = a / w;
+        const fl = priceFlag(activeNav, a, w);
+        hint.className = 'live-hint tabular ' + (fl ? 'warn' : '');
+        hint.textContent = fl ? `⚠ ${fl} — تأكد من الرقم قبل الإضافة` : `سعر الجرام المحسوب: ${fmt(ppg, 1)} ر.س/جم`;
+      } else {
+        hint.className = 'live-hint';
+        hint.textContent = 'يدعم الأرقام العربية (١٢٫٥) والإنجليزية (12.5) — اضغط Enter للإضافة السريعة.';
       }
-      throw lastErr || new Error('فشل الاتصال بخدمة القراءة');
     }
 
-    function parseJson(raw) {
-      let s = String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
-      const a = s.indexOf('{'), b = s.lastIndexOf('}');
-      if (a >= 0 && b > a) s = s.slice(a, b + 1);
-      return JSON.parse(s);
-    }
+    function renderSummary(c) {
+      $('sumSaleAmt').textContent = fmtMoney(c.t.sale.amt);
+      $('sumSaleW').textContent = `${fmt(c.t.sale.w)} جرام`;
+      $('sumSaleCnt').textContent = `${c.t.sale.count} صف`;
+      $('sumBuyAmt').textContent = fmtMoney(c.t.buy.amt);
+      $('sumBuyW').textContent = `${fmt(c.t.buy.w)} جرام`;
+      $('sumBuyCnt').textContent = `${c.t.buy.count} صف`;
+      $('sumLaborAmt').textContent = `${fmtMoney(c.t.labor.amt)} ر.س`;
+      $('sumLaborCnt').textContent = `${c.t.labor.count} صف`;
+      $('sumOtherAmt').textContent = `${fmtMoney(c.t.other.amt)} ر.س`;
+      $('sumOtherCnt').textContent = `${c.t.other.count} صف`;
+      $('sumWorkerAmt').textContent = `${fmtMoney(c.t.worker.amt)} ر.س`;
+      $('sumWorkerCnt').textContent = `${c.t.worker.count} صف`;
+      $('sumEstAmt').textContent = `${fmtMoney(c.t.est.amt)} ر.س`;
+      $('sumEstCnt').textContent = `${c.t.est.count} صف`;
+      $('sumCardAmt').textContent = `${fmtMoney(c.t.card.amt)} ر.س`;
+      $('sumCardCnt').textContent = `${c.t.card.count} عملية`;
 
-    // Specialized Arabic digit reminder shared across all prompts
-    const DIGIT_RULES = `
-قواعد قراءة خط اليد العربي (الأرقام الهندية):
-٠=0 , ١=1 , ٢=2 , ٣=3 , ٤=4 , ٥=5 , ٦=6 , ٧=7 , ٨=8 , ٩=9
-انتبه جداً للفروق:
-- (٢) بدون سن ثالث vs (٣) بثلاث أسنان أو قوسين — تأكد من معقولية سعر الجرام للذهب السعودي (عادة المبيع بين 400 و 650 ر.س/جم، والمشترى/كسر بين 280 و 430 ر.س/جم).
-- الفاصلة العشرية تُكتب كشرطة صغيرة أو فاصلة بين رقمين مثل (١٦,٤ = 16.4) و (٤٣,٢ = 43.2) و (٩,٦ = 9.6).
-- لا تضع أرقاماً من عمود آخر، وأرجع الأرقام بصيغة إنجليزية فقط (مثل 7450 أو 16.4).
-- إذا كان الصف فارغاً تجاهله تماماً ولا تخترع أرقاماً.
-- ضع uncertain: true فقط إذا كان الرقم مشطوباً أو باهتاً وغير مؤكد.`;
+      if (document.activeElement !== $('inIncoming')) $('inIncoming').value = state.incoming || '';
+      if (document.activeElement !== $('inPrevBal')) $('inPrevBal').value = state.prevBal || '';
+      if (document.activeElement !== $('inActualBal')) $('inActualBal').value = state.actualBal || '';
 
-    function normalizeRow(r, forcedType) {
-      let t = forcedType || String(r?.type || 'sale').toLowerCase();
-      if (!forcedType) {
-        if (t.includes('buy') || t.includes('مشتر') || t.includes('شراء')) t = 'buy';
-        else if (t.includes('card') || t.includes('شبك') || t.includes('مدى')) t = 'card';
-        else if (t.includes('exp') || t.includes('خرج') || t.includes('مصروف') || t.includes('أجور')) t = 'expense';
-        else if (t.includes('work') || t.includes('وارد')) t = 'work';
-        else t = 'sale';
-      }
-      const w = (t === 'expense' || t === 'card' || t === 'work') ? 0 : parseNum(r?.weight);
-      const a = parseNum(r?.amount);
-      if (w <= 0 && a <= 0) return null;
-      return {
-        type: t,
-        weight: Math.round(w * 1000) / 1000,
-        amount: Math.round(a * 100) / 100,
-        note: String(r?.note || '').trim().slice(0, 70),
-        uncertain: !!r?.uncertain,
-        checked: true
-      };
-    }
+      $('sumRightTotal').textContent = `${fmtMoney(c.rightTotal)} ر.س`;
+      $('sumLeftTotal').textContent = `${fmtMoney(c.leftTotal)} ر.س`;
+      $('sumReqBal').textContent = `${fmtMoney(c.reqBal)} ر.س`;
 
-    async function scanSplit4Parts(imgEl) {
-      const crops = [
-        {
-          id: 'sales', label: 'المبيعات', box: [0.57, 0.12, 1.0, 0.74], forcedType: 'sale',
-          prompt: `هذه صورة مقصوصة لعمود «المبيعات» فقط من ورقة محل ذهب (الأعمدة من اليمين لليسار: المبلغ | الوزن | التفاصيل).
-استخرج كل صف مكتوب فيه مبلغ أو وزن في هذا العمود فقط. تجاهل أي عمود مقطوع من اليسار يخص المشتريات.
-${DIGIT_RULES}
-أرجع JSON فقط: {"items":[{"amount":0,"weight":0,"note":"التفاصيل","uncertain":false}]}`
-        },
-        {
-          id: 'buy', label: 'المشتريات', box: [0.30, 0.12, 0.69, 0.74], forcedType: 'buy',
-          prompt: `هذه صورة مقصوصة لعمود «المشتريات» فقط من ورقة محل ذهب (الأعمدة من اليمين لليسار: المبلغ | الوزن | التفاصيل | وزن الفصوص).
-استخرج كل صف مكتوب فيه مبلغ أو وزن تحت «المشتريات» فقط. تجاهل عمود «الخرجيات» على اليسار وعمود «المبيعات» على اليمين.
-${DIGIT_RULES}
-أرجع JSON فقط: {"items":[{"amount":0,"weight":0,"note":"التفاصيل","uncertain":false}]}`
-        },
-        {
-          id: 'exp', label: 'الخرجيات والشبكة', box: [0.02, 0.12, 0.43, 0.74], forcedType: null,
-          prompt: `هذه صورة مقصوصة لعمودي «الخرجيات» و«الشبكة» من ورقة محل ذهب (من اليمين لليسار: الخرجيات[المبلغ | التفاصيل] | الشبكة[المبلغ | البيان]).
-كل صف في عمود «الخرجيات» اجعل type: "expense" (ولا تخلطه بالأرقام المكتوبة داخل نص التفاصيل مثل الأوزان المرجعية).
-وكل صف في عمود «الشبكة» اجعل type: "card".
-${DIGIT_RULES}
-أرجع JSON فقط: {"items":[{"type":"expense","amount":0,"note":"التفاصيل","uncertain":false}]}`
-        },
-        {
-          id: 'totals', label: 'الإجماليات بالأسفل', box: [0.0, 0.69, 1.0, 0.96], isTotals: true,
-          prompt: `هذه صورة مقصوصة لأسفل ورقة محل ذهب تحتوي على الإجماليات المكتوبة بخط اليد.
-اقرأ الأرقام التالية إن وُجدت (أو 0 إن كانت فارغة):
-- salesAmt: إجمالي المبيعات (ريال)
-- salesW: إجمالي المبيعات (جرام)
-- buyAmt: إجمالي المشتريات (ريال)
-- buyW: إجمالي المشتريات (جرام)
-- labor: أجور (ريال)
-- otherExp: مصروفات أخرى (ريال)
-- workerExp: مصروفات عمال (ريال)
-- estExp: مصروفات مؤسسة (ريال)
-- card: الشبكة (ريال)
-- incoming: الواردات (ريال)
-- prevBal: الرصيد السابق (ريال)
-- requiredBal: الرصيد المطلوب (ريال)
-- actualBal: الرصيد الموجود (ريال)
-${DIGIT_RULES}
-أرجع JSON فقط بدون أي نص إضافي.`
-        }
-      ];
+      $('sumGoldSale').textContent = `${fmt(c.t.sale.w)} جم`;
+      $('sumGoldBuy').textContent = `${fmt(c.t.buy.w)} جم`;
+      $('sumGoldNet').textContent = `${fmt(c.netGold)} جم`;
+      $('sumDayNet').textContent = `${fmtMoney(c.dayNet)} ر.س`;
 
-      const allItems = [];
-      let paperTotals = null;
-      let usedModel = aiCfg.model;
-
-      // Run 4 crops sequentially with live progress so user sees real work happening!
-      for (let i = 0; i < crops.length; i++) {
-        const cr = crops[i];
-        setScanStatus(`<div style="display:flex;align-items:center;gap:8px"><span class="spinner"></span><span>جاري قراءة الجزء (${i + 1}/4): <b>${cr.label}</b>...</span></div>`, '');
-        const cropUrl = cropDataUrl(imgEl, ...cr.box, true);
-        const { text, model } = await callGeminiWithFallback([
-          { text: cr.prompt },
-          { inline_data: dataUrlToInline(cropUrl) }
-        ]);
-        usedModel = model;
-        const obj = parseJson(text);
-        if (cr.isTotals) {
-          paperTotals = {
-            salesAmt: parseNum(obj.salesAmt), salesW: parseNum(obj.salesW),
-            buyAmt: parseNum(obj.buyAmt), buyW: parseNum(obj.buyW),
-            labor: parseNum(obj.labor), otherExp: parseNum(obj.otherExp),
-            workerExp: parseNum(obj.workerExp), estExp: parseNum(obj.estExp),
-            card: parseNum(obj.card), incoming: parseNum(obj.incoming),
-            prevBal: parseNum(obj.prevBal), requiredBal: parseNum(obj.requiredBal),
-            actualBal: parseNum(obj.actualBal)
-          };
+      const db = $('diffBox');
+      if (state.actualBal !== '' && c.actualBal >= 0) {
+        const diff = c.actualBal - c.reqBal;
+        if (Math.abs(diff) < 0.01) {
+          db.className = 'diff-box ok';
+          db.innerHTML = `<span>✓ الصندوق مطابق تماماً!</span><span class="tabular">المطلوب = الموجود = ${fmtMoney(c.reqBal)} ر.س</span>`;
         } else {
-          const rows = (Array.isArray(obj.items) ? obj.items : []).map(r => normalizeRow(r, cr.forcedType)).filter(Boolean);
-          allItems.push(...rows);
+          db.className = 'diff-box bad';
+          const lbl = diff > 0 ? 'زيادة في الصندوق' : 'نقص في الصندوق';
+          db.innerHTML = `<span>⚠ ${lbl}: <span class="tabular">${diff > 0 ? '+' : ''}${fmtMoney(diff)} ر.س</span></span><span class="tabular">المطلوب: ${fmtMoney(c.reqBal)} • الموجود: ${fmtMoney(c.actualBal)}</span>`;
         }
-      }
-
-      return { items: allItems, paperTotals, model: usedModel };
-    }
-
-    async function scanFullPage(imgEl) {
-      setScanStatus(`<div style="display:flex;align-items:center;gap:8px"><span class="spinner"></span><span>جاري قراءة الصورة كاملة...</span></div>`, '');
-      const prompt = `أنت محاسب في محل ذهب بالسعودية. هذه صورة ورقة يومية تحتوي على أعمدة منفصلة جنباً إلى جنب (من اليمين لليسار):
-1) المبيعات (type:"sale", amount, weight, note)
-2) المشتريات (type:"buy", amount, weight, note)
-3) الخرجيات (type:"expense", amount, weight:0, note)
-4) الشبكة (type:"card", amount, weight:0, note)
-مهم جداً: كل صف أفقي على الورقة يضم بنوداً مستقلة في كل عمود — لا تخلط وزن عمود بمبلغ عمود آخر!
-واقرأ أيضاً الإجماليات أسفل الورقة في حقل totals.
-${DIGIT_RULES}
-أرجع JSON فقط: {"items":[{"type":"sale","amount":0,"weight":0,"note":"","uncertain":false}],"totals":{"salesAmt":0,"salesW":0,"buyAmt":0,"buyW":0,"labor":0,"otherExp":0,"workerExp":0,"estExp":0,"card":0,"prevBal":0,"incoming":0,"requiredBal":0,"actualBal":0}}`;
-      const { text, model } = await callGeminiWithFallback([
-        { text: prompt },
-        { inline_data: dataUrlToInline(state.img) }
-      ]);
-      const obj = parseJson(text);
-      const items = (Array.isArray(obj.items) ? obj.items : []).map(r => normalizeRow(r, null)).filter(Boolean);
-      const t = obj.totals || {};
-      const paperTotals = {
-        salesAmt: parseNum(t.salesAmt), salesW: parseNum(t.salesW),
-        buyAmt: parseNum(t.buyAmt), buyW: parseNum(t.buyW),
-        labor: parseNum(t.labor), otherExp: parseNum(t.otherExp),
-        workerExp: parseNum(t.workerExp), estExp: parseNum(t.estExp),
-        card: parseNum(t.card), incoming: parseNum(t.incoming),
-        prevBal: parseNum(t.prevBal), requiredBal: parseNum(t.requiredBal),
-        actualBal: parseNum(t.actualBal)
-      };
-      return { items, paperTotals, model };
-    }
-
-    async function scanImageWithAI() {
-      if (isScanning) return;
-      if (!state.img) return toast('أضف صورة الورقة أولاً');
-      if (!aiCfg.key || aiCfg.key.trim().length < 10) { openAiModal(); return; }
-      isScanning = true; $('btnScanNow').disabled = true;
-      try {
-        const imgEl = $('ledgerImg');
-        const useSplit = $('chkSplitScan').checked;
-        const result = useSplit ? await scanSplit4Parts(imgEl) : await scanFullPage(imgEl);
-        if (!result.items.length) {
-          setScanStatus('لم يتم العثور على أرقام واضحة. تأكد أن الورقة مصوّرة عمودياً ومستقيمة.', 'warn');
-          return;
-        }
-        scanResults = result.items;
-        scanPaperTotals = result.paperTotals;
-        scanNote = `${useSplit ? 'قراءة مجزّأة (4 أجزاء)' : 'قراءة كاملة'} • ${result.items.length} بند • ${result.model}`;
-        setScanStatus(`<b>تمت القراءة ✓</b> — استُخرج <b>${result.items.length}</b> بند. راجع الأرقام والمطابقة واضغط اعتماد.`, 'ok');
-        openScanReview();
-      } catch (err) {
-        let msg = err.message || 'حدث خطأ';
-        if (err.status === 401 || err.status === 403 || msg === 'NO_KEY') msg = 'المفتاح غير صحيح أو مرفوض — تأكد من إعدادات المفتاح.';
-        setScanStatus(`<div><b>تعذرت القراءة:</b> ${esc(msg)}</div>`, 'err');
-      } finally {
-        isScanning = false; $('btnScanNow').disabled = false;
+      } else {
+        db.className = 'diff-box neutral';
+        db.textContent = 'أدخل «الرصيد السابق» و«الرصيد الموجود» بالأعلى لمطابقة الصندوق تلقائياً.';
       }
     }
 
-    function updateReviewSummary() {
-      const active = scanResults.filter(x => x.checked);
-      const st = stats(active);
-      $('srSummary').innerHTML = `
-        <div class="sum-box"><small>المبيعات</small><strong class="tabular" style="color:var(--sale)">${fmt(st.sc, 0)} ر.س</strong><small class="tabular">${fmt(st.sw)} جم</small></div>
-        <div class="sum-box"><small>المشتريات</small><strong class="tabular" style="color:var(--buy)">${fmt(st.bc, 0)} ر.س</strong><small class="tabular">${fmt(st.bw)} جم</small></div>
-        <div class="sum-box"><small>الخرجيات</small><strong class="tabular" style="color:var(--exp)">${fmt(st.ec, 0)} ر.س</strong><small>${st.expCount} بند</small></div>
-        <div class="sum-box"><small>الشبكة</small><strong class="tabular" style="color:var(--card-pay)">${fmt(st.cc, 0)} ر.س</strong><small>${st.cardCount} عملية</small></div>`;
-
-      const pt = scanPaperTotals || {};
-      const lines = [];
-      if (pt.salesAmt > 0) lines.push(`المبيعات: المحسوب <b>${fmt(st.sc, 0)}</b> vs المكتوب <b>${fmt(pt.salesAmt, 0)}</b> ${Math.abs(st.sc - pt.salesAmt) < 1 ? '✅' : '⚠️ فرق ' + fmt(st.sc - pt.salesAmt, 0)}`);
-      if (pt.buyAmt > 0) lines.push(`المشتريات: المحسوب <b>${fmt(st.bc, 0)}</b> vs المكتوب <b>${fmt(pt.buyAmt, 0)}</b> ${Math.abs(st.bc - pt.buyAmt) < 1 ? '✅' : '⚠️ فرق ' + fmt(st.bc - pt.buyAmt, 0)}`);
-      const expW = (pt.labor || 0) + (pt.otherExp || 0) + (pt.workerExp || 0) + (pt.estExp || 0);
-      if (expW > 0) lines.push(`الخرجيات: المحسوب <b>${fmt(st.ec, 0)}</b> vs المكتوب <b>${fmt(expW, 0)}</b> ${Math.abs(st.ec - expW) < 1 ? '✅' : '⚠️ فرق ' + fmt(st.ec - expW, 0)}`);
-      $('srCrossCheck').innerHTML = lines.length ? `<div class="scan-banner" style="font-size:12px"><b>مطابقة تلقائية مع أسفل الورقة:</b>${lines.map(l => `<div>• ${l}</div>`).join('')}</div>` : '';
-    }
-
-    function openScanReview() {
-      $('srMeta').textContent = scanNote;
-      $('srTbody').innerHTML = scanResults.map((it, i) => {
-        const m = META[it.type];
-        return `<tr class="${it.uncertain ? 'flag' : ''}">
-          <td><input type="checkbox" class="sr-cb" data-i="${i}" ${it.checked ? 'checked' : ''} /></td>
-          <td><select class="sr-type sr-edit-in" data-i="${i}" style="width:92px">
-            ${Object.keys(META).map(k => `<option value="${k}" ${it.type === k ? 'selected' : ''}>${META[k].l}</option>`).join('')}
-          </select></td>
-          <td><input type="text" class="sr-note sr-edit-in" data-i="${i}" value="${esc(it.note || '')}" style="width:120px" /></td>
-          <td><input type="text" inputmode="decimal" class="sr-w sr-edit-in" data-i="${i}" value="${it.weight || ''}" /></td>
-          <td><input type="text" inputmode="decimal" class="sr-a sr-edit-in" data-i="${i}" value="${it.amount || ''}" /></td>
-        </tr>`;
-      }).join('');
-      $('srAllChk').checked = true;
-      updateReviewSummary();
-      $('scanReviewModal').classList.remove('hidden');
-    }
-
-    function commitScan(replaceAll) {
-      const chosen = scanResults.filter(x => x.checked);
-      if (!chosen.length) return toast('اختر بنداً واحداً على الأقل');
-      pushUndo();
-      const mapped = chosen.map(({ checked, ...rest }) => ({ id: uid(), ...rest, pin: null }));
-      if (replaceAll) state.items = mapped;
-      else state.items.push(...mapped);
-      if (scanPaperTotals) {
-        state.paperTotals = scanPaperTotals;
-        if (replaceAll && scanPaperTotals.prevBal > 0 && !state.prevBal) state.prevBal = String(scanPaperTotals.prevBal);
-        if (replaceAll && scanPaperTotals.incoming > 0 && !state.incoming) state.incoming = String(scanPaperTotals.incoming);
-        if (replaceAll && scanPaperTotals.actualBal > 0 && !state.actualBal) state.actualBal = String(scanPaperTotals.actualBal);
+    function renderHistory() {
+      const box = $('historyList');
+      if (!hist.length) {
+        box.innerHTML = `<div class="row-empty">لا توجد أيام محفوظة بعد. اضغط «حفظ إقفال اليوم» لحفظ نسخة من ورقة اليوم.</div>`;
+        return;
       }
-      save(); render();
-      $('scanReviewModal').classList.add('hidden');
-      toast(`تم اعتماد ${mapped.length} بند وحساب الإجماليات ✓`);
+      box.innerHTML = hist.map(h => `
+        <div class="hist-item">
+          <div>
+            <b class="tabular">${esc(h.date)}</b>
+            ${h.sheetNo ? `<span class="badge b-gold tabular">#${esc(h.sheetNo)}</span>` : ''}
+            ${h.shop ? `<span style="font-size:12px;color:var(--muted)"> — ${esc(h.shop)}</span>` : ''}
+            <div style="font-size:12px;color:var(--muted);margin-top:3px" class="tabular">
+              المبيعات: ${fmtMoney(h.saleAmt)} (${fmt(h.saleW)} جم) • المشتريات: ${fmtMoney(h.buyAmt)} (${fmt(h.buyW)} جم) • المطلوب: <b>${fmtMoney(h.reqBal)} ر.س</b>
+            </div>
+          </div>
+          <div class="row-acts">
+            <button data-hload="${h.id}" type="button" class="btn btn-sm">فتح</button>
+            <button data-hdel="${h.id}" type="button" class="btn btn-sm btn-danger">حذف</button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    async function handleFile(file) {
-      if (!file) return;
-      try {
-        const url = await prepareHighResImage(file);
-        loadImg(url, () => {
-          if (aiCfg.key && aiCfg.key.trim().length > 10) {
-            if (aiCfg.autoScan) scanImageWithAI();
-            else setScanStatus('<b>تم فتح الصورة ✓</b> — اضغط الزر بالأسفل لقراءتها.', 'ok');
-          } else {
-            setScanStatus(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span><b>تم فتح الصورة ✓</b> — فعّل مفتاح الذكاء الاصطناعي للقراءة التلقائية.</span><button type="button" class="btn btn-sm btn-primary" id="inlineOpenAi">تفعيل</button></div>`, 'warn');
-            $('inlineOpenAi')?.addEventListener('click', openAiModal);
-          }
-        });
-      } catch (err) { toast(err.message || 'تعذر فتح الصورة'); }
-    }
-
-    function openAiModal() {
-      $('aiKeyInput').value = aiCfg.key || '';
-      $('aiModelSelect').value = aiCfg.model || 'gemini-3.6-flash';
-      $('aiAutoScanChk').checked = aiCfg.autoScan !== false;
-      $('aiTestMsg').textContent = '';
-      $('aiModal').classList.remove('hidden');
-    }
-
-    async function saveAndTestAi() {
-      aiCfg.key = $('aiKeyInput').value.trim();
-      aiCfg.model = $('aiModelSelect').value;
-      aiCfg.autoScan = $('aiAutoScanChk').checked;
-      saveAiCfg();
-      if (!aiCfg.key) { $('aiTestMsg').textContent = 'تم الحفظ بدون مفتاح.'; return; }
-      $('btnSaveAiKey').disabled = true; $('aiTestMsg').style.color = 'var(--muted)'; $('aiTestMsg').textContent = 'جاري الاختبار...';
-      try {
-        const { model } = await callGeminiWithFallback([{ text: 'أرجع JSON فقط: {"ok":true}' }]);
-        aiCfg.model = model; saveAiCfg(); $('aiModelSelect').value = model;
-        $('aiTestMsg').style.color = 'var(--sale)'; $('aiTestMsg').textContent = `✓ المفتاح يعمل بنجاح عبر (${model})`;
-      } catch (err) {
-        $('aiTestMsg').style.color = 'var(--buy)'; $('aiTestMsg').textContent = `✗ ${err.message}`;
-      } finally { $('btnSaveAiKey').disabled = false; }
-    }
-
-    function parseText(txt) {
-      const END = '(?=$|[\\s،,;:!?)\\]\\/\\-])', res = [];
-      for (const orig of String(txt || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean)) {
-        let w = toEn(orig).replace(/٫/g, '.'), type = 'sale', weight = 0, amount = 0;
-        if (/(شبكة|شبكه|مدى|بطاقة|فيزا|card|pos)/i.test(w)) type = 'card';
-        else if (/(خرجيات|خرجات|مصروف|مصاريف|أجور|اجور|يومية|يوميه|كهرباء|إيجار|ايجار|سلفة|توصيل|مفاتيح|expense)/i.test(w)) type = 'expense';
-        else if (/(مشترى|مشتري|كسر|مستعمل|شراء|مرتجع|buy|scrap)/i.test(w)) type = 'buy';
-        else if (/(وارد|شغل|صياغة|work)/i.test(w)) type = 'work';
-        const hasW = META[type].hasW;
-        const wm = w.match(new RegExp(`((?:\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,3})?|\\d+(?:[.,]\\d{1,3})?))\\s*(?:جرام|غرام|جم|غ|gram|gr|gm|g)${END}`, 'i'));
-        if (wm && hasW) { weight = parseNum(wm[1]); w = w.replace(wm[0], ' '); }
-        const am = w.match(new RegExp(`((?:\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?))\\s*(?:ريال|ر\\.?\\s*س\\.?|رس|sar|sr)${END}`, 'i'));
-        if (am) { amount = parseNum(am[1]); w = w.replace(am[0], ' '); }
-        const nums = [...w.matchAll(/(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,3})?|\d+(?:[.,]\d{1,2})?)/g)].map(m => ({ r: m[0], v: parseNum(m[0]), i: m.index })).filter(x => x.v > 0);
-        const used = new Set();
-        if (!hasW && !amount && nums.length) { const l = nums[nums.length - 1]; amount = l.v; used.add(l.i); }
-        else if (!weight && !amount && nums.length >= 2) { const s = [...nums].sort((a, b) => a.v - b.v); weight = s[0].v; amount = s[s.length - 1].v; used.add(s[0].i); used.add(s[s.length - 1].i); }
-        else if (!weight && !amount && nums.length === 1) { if (nums[0].v >= 200) amount = nums[0].v; else weight = nums[0].v; used.add(nums[0].i); }
-        else if (!weight && amount && nums.length && hasW) { weight = nums[0].v; used.add(nums[0].i); }
-        else if (!amount && weight && nums.length) { const l = nums[nums.length - 1]; amount = l.v; used.add(l.i); }
-        for (const rem of nums.filter(x => used.has(x.i)).sort((a, b) => b.i - a.i)) w = w.slice(0, rem.i) + ' ' + w.slice(rem.i + rem.r.length);
-        if (weight > 0 || amount > 0) res.push({ type, weight, amount, note: w.replace(/[|،,]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) });
-      }
-      return res;
-    }
-
-    function reportText(details = true) {
-      const st = stats(state.items);
-      const prevB = parseNum(state.prevBal), inc = parseNum(state.incoming), actB = parseNum(state.actualBal);
-      const totalR = st.sc + st.wc + inc + prevB, totalL = st.bc + st.ec + st.cc, reqB = totalR - totalL;
+    function buildReport(includeDetails = true) {
+      const c = calcTotals();
       const L = [
-        `تقرير إقفال اليوم — محل الذهب`,
-        state.shop ? `الفرع/الموظف: ${state.shop}` : '',
+        `تقرير إقفال اليوم — ميزان اليوم`,
+        state.shop ? `المحل/الموظف: ${state.shop}` : '',
+        state.sheetNo ? `رقم الورقة: ${state.sheetNo}` : '',
         `التاريخ: ${state.date}`,
-        '━━━━━━━━━━━━',
-        `إجمالي المبيعات: ${fmt(st.sc, 0)} ر.س (${fmt(st.sw)} جم)`,
-        `إجمالي المشتريات: −${fmt(st.bc, 0)} ر.س (${fmt(st.bw)} جم)`,
-        `إجمالي الخرجيات: −${fmt(st.ec, 0)} ر.س (${st.expCount} بند)`,
-        st.cc > 0 ? `الشبكة: −${fmt(st.cc, 0)} ر.س` : '',
-        st.wc > 0 ? `واردات/شغل: +${fmt(st.wc, 0)} ر.س` : '',
-        '━━━━━━━━━━━━',
-        `صافي اليوم: ${fmt(st.netCash, 0)} ر.س`,
-        `صافي وزن الذهب الخارج: ${fmt(st.netW)} جم`,
-        prevB > 0 ? `الرصيد السابق: ${fmt(prevB, 0)} ر.س` : '',
-        prevB > 0 ? `الرصيد المطلوب: ${fmt(reqB, 0)} ر.س` : '',
-        actB > 0 ? `الرصيد الموجود: ${fmt(actB, 0)} ر.س (فرق: ${fmt(actB - reqB, 0)})` : ''
+        '━━━━━━━━━━━━━━━━━━',
+        `إجمالي المبيعات: ${fmtMoney(c.t.sale.amt)} ر.س (${fmt(c.t.sale.w)} جم)`,
+        c.incoming > 0 ? `الواردات: ${fmtMoney(c.incoming)} ر.س` : '',
+        c.prevBal > 0 ? `الرصيد السابق: ${fmtMoney(c.prevBal)} ر.س` : '',
+        `المجموع (الوارد): ${fmtMoney(c.rightTotal)} ر.س`,
+        '━━━━━━━━━━━━━━━━━━',
+        `إجمالي المشتريات: ${fmtMoney(c.t.buy.amt)} ر.س (${fmt(c.t.buy.w)} جم)`,
+        `أجور: ${fmtMoney(c.t.labor.amt)} ر.س`,
+        `مصروفات أخرى: ${fmtMoney(c.t.other.amt)} ر.س`,
+        c.t.worker.amt > 0 ? `مصروفات عمال: ${fmtMoney(c.t.worker.amt)} ر.س` : '',
+        `مصروفات مؤسسة: ${fmtMoney(c.t.est.amt)} ر.س`,
+        `الشبكة: ${fmtMoney(c.t.card.amt)} ر.س`,
+        `المجموع (الخارج): ${fmtMoney(c.leftTotal)} ر.س`,
+        '━━━━━━━━━━━━━━━━━━',
+        `الرصيد المطلوب: ${fmtMoney(c.reqBal)} ر.س`,
+        state.actualBal !== '' ? `الرصيد الموجود: ${fmtMoney(c.actualBal)} ر.س (الفرق: ${c.actualBal - c.reqBal > 0 ? '+' : ''}${fmtMoney(c.actualBal - c.reqBal)} ر.س)` : '',
+        `صافي وزن الذهب الخارج: ${fmt(c.netGold)} جم`
       ];
-      if (details && state.items.length) {
-        L.push('━━━━━━━━━━━━', 'التفاصيل:');
-        state.items.forEach((it, i) => {
-          const m = META[it.type] || META.sale;
-          L.push(`${i + 1}. [${m.l}] ${it.weight > 0 ? fmt(it.weight) + ' جم — ' : ''}${m.cash < 0 ? '−' : ''}${fmt(it.amount, 0)} ر.س${it.note ? ' (' + it.note + ')' : ''}`);
-        });
+
+      if (includeDetails) {
+        for (const k of SEC_KEYS) {
+          const rows = state.rows[k] || [];
+          if (!rows.length) continue;
+          L.push('', `• ${SECTIONS[k].label} (${rows.length}):`);
+          rows.forEach((r, i) => {
+            const wTxt = SECTIONS[k].hasW && r.weight > 0 ? ` | ${fmt(r.weight)} جم` : '';
+            const nTxt = r.note ? ` — ${r.note}` : '';
+            L.push(`  ${i + 1}) ${fmtMoney(r.amount)} ر.س${wTxt}${nTxt}`);
+          });
+        }
       }
       return L.filter(Boolean).join('\n');
     }
 
-    async function copy(txt) {
+    function exportCsv() {
+      const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [['التاريخ','رقم الورقة','القسم','المبلغ (ر.س)','الوزن (جم)','التفاصيل'].map(q).join(',')];
+      for (const k of SEC_KEYS) {
+        for (const r of (state.rows[k] || [])) {
+          lines.push([state.date, state.sheetNo || '', SECTIONS[k].label, r.amount, r.weight || '', r.note || ''].map(q).join(','));
+        }
+      }
+      const c = calcTotals();
+      lines.push(['الإجمالي', state.sheetNo || '', 'المجموع (الوارد)', c.rightTotal, c.t.sale.w.toFixed(2), `سابق: ${c.prevBal} | واردات: ${c.incoming}`].map(q).join(','));
+      lines.push(['الإجمالي', state.sheetNo || '', 'المجموع (الخارج)', c.leftTotal, c.t.buy.w.toFixed(2), `الرصيد المطلوب: ${c.reqBal}`].map(q).join(','));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `mizan-${state.date}${state.sheetNo ? '-' + state.sheetNo : ''}.csv`;
+      a.click();
+      toast('تم تصدير ملف Excel (CSV) ✓');
+    }
+
+    async function copyText(txt) {
       try { await navigator.clipboard.writeText(txt); return true; } catch (_) {}
-      try { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (_) { return false; }
+      try {
+        const ta = document.createElement('textarea'); ta.value = txt;
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy'); ta.remove();
+        return ok;
+      } catch (_) { return false; }
     }
-    function setType(t) {
-      selType = t;
-      document.querySelectorAll('[data-type]').forEach(b => b.className = 'pill-btn ' + (b.dataset.type === t ? META[t].cls : ''));
-      const hw = META[t].hasW;
-      $('weightField').classList.toggle('hidden', !hw);
-      if (!hw) $('inWeight').value = '';
+
+    function saveSnapshot() {
+      const c = calcTotals();
+      const totalRows = SEC_KEYS.reduce((s, k) => s + (state.rows[k]?.length || 0), 0);
+      if (!totalRows && !c.prevBal && !c.actualBal) { toast('لا توجد بيانات لحفظها'); return; }
+      const snap = {
+        id: uid(), savedAt: new Date().toISOString(),
+        date: state.date, shop: state.shop, sheetNo: state.sheetNo,
+        incoming: state.incoming, prevBal: state.prevBal, actualBal: state.actualBal,
+        saleAmt: c.t.sale.amt, saleW: c.t.sale.w, buyAmt: c.t.buy.amt, buyW: c.t.buy.w, reqBal: c.reqBal,
+        rows: JSON.parse(JSON.stringify(state.rows))
+      };
+      hist.unshift(snap);
+      if (hist.length > 60) hist = hist.slice(0, 60);
+      try { localStorage.setItem(HK, JSON.stringify(hist)); } catch (_) {}
+      renderAll();
+      toast('تم حفظ إقفال اليوم في السجل ✓');
     }
+
     function cancelEdit() {
-      editId = null; pendPin = null;
-      $('formTitle').textContent = 'إضافة بند جديد'; $('btnSubmit').textContent = 'إضافة'; $('btnCancelEdit').classList.add('hidden');
-      $('inWeight').value = ''; $('inAmount').value = ''; $('inNote').value = ''; renderPins();
+      editCtx = null;
+      $('inAmount').value = '';
+      $('inWeight').value = '';
+      $('inNote').value = '';
+      updateLiveHint();
     }
-    function saveSnap() {
-      if (!state.items.length) return toast('لا توجد بنود للحفظ');
-      const st = stats(state.items);
-      hist.unshift({ id: uid(), date: state.date, shop: state.shop, count: state.items.length, netCash: st.netCash, items: JSON.parse(JSON.stringify(state.items)), paperTotals: state.paperTotals, prevBal: state.prevBal, incoming: state.incoming, actualBal: state.actualBal });
-      try { localStorage.setItem(HK, JSON.stringify(hist.slice(0, 40))); } catch (_) {}
-      render(); toast('تم حفظ إقفال اليوم ✓');
+
+    function switchNav(nav) {
+      if (editCtx && editCtx.sec !== nav) cancelEdit();
+      activeNav = nav;
+      renderAll();
+      if (SEC_KEYS.includes(nav)) $('inAmount').focus();
     }
 
     // Bind events
-    ['cameraInput', 'galleryInput'].forEach(id => $(id).addEventListener('change', e => { if (e.target.files?.[0]) handleFile(e.target.files[0]); e.target.value = ''; }));
-    $('btnAiSettings').addEventListener('click', openAiModal);
-    $('btnSetupInline').addEventListener('click', openAiModal);
-    $('btnScanCfg').addEventListener('click', openAiModal);
-    $('btnScanNow').addEventListener('click', scanImageWithAI);
-    $('chkSplitScan').addEventListener('change', e => { aiCfg.splitScan = e.target.checked; saveAiCfg(); });
-    $('btnSaveAiKey').addEventListener('click', saveAndTestAi);
-    $('btnClearKey').addEventListener('click', () => { aiCfg.key = ''; $('aiKeyInput').value = ''; saveAiCfg(); $('aiTestMsg').textContent = 'تم مسح المفتاح.'; });
-    $('btnToggleKeyVis').addEventListener('click', () => { const i = $('aiKeyInput'); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('btnToggleKeyVis').textContent = show ? 'إخفاء' : 'إظهار'; });
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchNav(b.dataset.nav)));
+    document.querySelectorAll('[data-jump]').forEach(el => el.addEventListener('click', () => switchNav(el.dataset.jump)));
 
-    $('srAllChk').addEventListener('change', e => { scanResults.forEach(x => x.checked = e.target.checked); document.querySelectorAll('.sr-cb').forEach(cb => cb.checked = e.target.checked); updateReviewSummary(); });
-    $('srTbody').addEventListener('change', e => {
-      const i = +e.target.dataset.i;
-      if (e.target.classList.contains('sr-cb')) scanResults[i].checked = e.target.checked;
-      else if (e.target.classList.contains('sr-type')) scanResults[i].type = e.target.value;
-      updateReviewSummary();
-    });
-    $('srTbody').addEventListener('input', e => {
-      const i = +e.target.dataset.i;
-      if (e.target.classList.contains('sr-w')) scanResults[i].weight = parseNum(e.target.value);
-      else if (e.target.classList.contains('sr-a')) scanResults[i].amount = parseNum(e.target.value);
-      else if (e.target.classList.contains('sr-note')) scanResults[i].note = e.target.value;
-      updateReviewSummary();
-    });
-    $('btnSrAppend').addEventListener('click', () => commitScan(false));
-    $('btnSrReplace').addEventListener('click', () => commitScan(true));
-
-    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === b));
-      ['work', 'recon', 'quick', 'history'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
-      if (b.dataset.tab === 'work' && state.img) setTimeout(fitImg, 30);
-    }));
     $('metaDate').addEventListener('change', e => { state.date = e.target.value; save(); });
     $('metaShop').addEventListener('input', e => { state.shop = e.target.value; save(); });
-    $('metaPrevBal').addEventListener('input', e => { state.prevBal = e.target.value; save(); render(); });
-    $('metaIncoming').addEventListener('input', e => { state.incoming = e.target.value; save(); render(); });
-    $('metaActualBal').addEventListener('input', e => { state.actualBal = e.target.value; save(); render(); });
-    $('btnUndo').addEventListener('click', () => { if (!undo.length) return; state.items = JSON.parse(undo.pop()); $('btnUndo').disabled = !undo.length; save(); render(); toast('تم التراجع'); });
-    $('btnNewDay').addEventListener('click', () => {
-      if (!confirm('بدء يوم جديد؟')) return;
-      pushUndo(); state.items = []; state.img = null; state.paperTotals = null; state.prevBal = ''; state.incoming = ''; state.actualBal = ''; state.date = today(); cancelEdit();
-      $('emptyState').classList.remove('hidden'); $('stageWrap').classList.add('hidden'); $('imgBar').classList.add('hidden'); $('scanFooter').classList.add('hidden');
-      setScanStatus(''); save(); render();
-    });
-    document.querySelectorAll('[data-type]').forEach(b => b.addEventListener('click', () => setType(b.dataset.type)));
-    document.querySelectorAll('.f-btn').forEach(b => b.addEventListener('click', () => { filter = b.dataset.filter; document.querySelectorAll('.f-btn').forEach(x => x.classList.toggle('btn-gold', x === b)); render(); }));
-    $('searchInput').addEventListener('input', e => { q = e.target.value; render(); });
-    $('btnCancelEdit').addEventListener('click', cancelEdit);
+    $('metaSheetNo').addEventListener('input', e => { state.sheetNo = e.target.value; save(); });
+
+    $('inIncoming').addEventListener('input', e => { state.incoming = e.target.value; save(); renderAll(); });
+    $('inPrevBal').addEventListener('input', e => { state.prevBal = e.target.value; save(); renderAll(); });
+    $('inActualBal').addEventListener('input', e => { state.actualBal = e.target.value; save(); renderAll(); });
+
+    $('inAmount').addEventListener('input', updateLiveHint);
+    $('inWeight').addEventListener('input', updateLiveHint);
+    $('btnCancelEdit').addEventListener('click', () => { cancelEdit(); renderAll(); $('inAmount').focus(); });
+
     $('entryForm').addEventListener('submit', e => {
       e.preventDefault();
-      const weight = META[selType].hasW ? parseNum($('inWeight').value) : 0;
+      if (!SEC_KEYS.includes(activeNav)) return;
+      const cfg = SECTIONS[activeNav];
       const amount = parseNum($('inAmount').value);
+      const weight = cfg.hasW ? parseNum($('inWeight').value) : 0;
       const note = $('inNote').value.trim();
-      if (!weight && !amount) return toast('أدخل الوزن أو المبلغ');
-      pushUndo();
-      if (editId) { const it = state.items.find(x => x.id === editId); if (it) Object.assign(it, { type: selType, weight, amount, note, uncertain: false }); }
-      else { const it = { id: uid(), type: selType, weight, amount, note, pin: pendPin }; state.items.push(it); actPin = it.id; }
-      cancelEdit(); save(); render(); toast('تم الحفظ ✓');
-    });
-    const rowClick = e => {
-      const row = e.target.closest('[data-id]'); if (!row) return;
-      const id = row.dataset.id, act = e.target.closest('[data-act]')?.dataset.act;
-      if (act === 'del') { pushUndo(); state.items = state.items.filter(x => x.id !== id); if (editId === id) cancelEdit(); save(); render(); }
-      else if (act === 'edit') {
-        const it = state.items.find(x => x.id === id); if (!it) return;
-        editId = id; setType(it.type); $('inWeight').value = it.weight || ''; $('inAmount').value = it.amount || ''; $('inNote').value = it.note || '';
-        $('formTitle').textContent = 'تعديل البند'; $('btnSubmit').textContent = 'حفظ'; $('btnCancelEdit').classList.remove('hidden'); $('inAmount').focus(); render();
-      } else { actPin = actPin === id ? null : id; render(); }
-    };
-    $('tbody').addEventListener('click', rowClick); $('mobileList').addEventListener('click', rowClick);
+      if (amount <= 0 && weight <= 0) { toast('أدخل المبلغ أولاً'); $('inAmount').focus(); return; }
 
-    document.querySelectorAll('.tool-btn').forEach(b => b.addEventListener('click', () => { tool = b.dataset.tool; document.querySelectorAll('.tool-btn').forEach(x => x.classList.toggle('active', x === b)); }));
-    $('btnRuler').addEventListener('click', e => { view.ruler = !view.ruler; $('ruler').classList.toggle('hidden', !view.ruler); e.currentTarget.classList.toggle('btn-gold', view.ruler); });
-    $('btnEnhance').addEventListener('click', e => { view.enh = !view.enh; e.currentTarget.classList.toggle('btn-gold', view.enh); applyView(); });
-    $('btnRotate').addEventListener('click', () => { view.r = (view.r + 90) % 360; applyView(); });
-    $('btnZoomIn').addEventListener('click', () => { view.z = Math.min(view.z * 1.25, 4.5); applyView(); });
-    $('btnZoomOut').addEventListener('click', () => { view.z = Math.max(view.z / 1.25, 0.5); applyView(); });
-    $('btnReset').addEventListener('click', fitImg);
-    let drag = null, rDrag = false;
-    $('viewport').addEventListener('pointerdown', e => {
-      if (!state.img || e.target.closest('#ruler') || e.target.closest('#imgBar') || e.target.closest('.pin')) return;
-      if (tool === 'pan') drag = { x: e.clientX, y: e.clientY, px: view.px, py: view.py };
-      else {
-        const vp = $('viewport').getBoundingClientRect();
-        const dx = (e.clientX - (vp.left + vp.width / 2 + view.px)) / view.z, dy = (e.clientY - (vp.top + vp.height / 2 + view.py)) / view.z;
-        const rad = (-view.r * Math.PI) / 180;
-        const lx = dx * Math.cos(rad) - dy * Math.sin(rad), ly = dx * Math.sin(rad) + dy * Math.cos(rad);
-        const xPct = (lx + view.bw / 2) / view.bw * 100, yPct = (ly + view.bh / 2) / view.bh * 100;
-        if (xPct < 0 || xPct > 100 || yPct < 0 || yPct > 100) return;
-        pendPin = { x: +xPct.toFixed(2), y: +yPct.toFixed(2) }; editId = null;
-        $('formTitle').textContent = tool === 'pin-a' ? 'أدخل المبلغ المعلّم' : 'أدخل الوزن المعلّم';
-        $('btnCancelEdit').classList.remove('hidden'); renderPins();
-        $(tool === 'pin-a' ? 'inAmount' : 'inWeight').focus();
+      pushUndo();
+      if (editCtx && editCtx.sec === activeNav) {
+        const target = state.rows[activeNav].find(r => r.id === editCtx.id);
+        if (target) { target.amount = amount; target.weight = weight; target.note = note; }
+        toast('تم تعديل الصف ✓');
+      } else {
+        state.rows[activeNav].push({ id: uid(), amount, weight, note });
+        toast(`تمت الإضافة إلى ${cfg.label} ✓`);
+      }
+      cancelEdit();
+      save();
+      renderAll();
+      $('inAmount').focus();
+    });
+
+    $('secTbody').addEventListener('click', e => {
+      const tr = e.target.closest('tr[data-id]');
+      if (!tr) return;
+      const id = tr.dataset.id;
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'del') {
+        pushUndo();
+        state.rows[activeNav] = state.rows[activeNav].filter(r => r.id !== id);
+        if (editCtx && editCtx.id === id) cancelEdit();
+        save(); renderAll(); toast('تم حذف الصف');
+      } else if (act === 'edit') {
+        const r = state.rows[activeNav].find(x => x.id === id);
+        if (!r) return;
+        editCtx = { sec: activeNav, id };
+        $('inAmount').value = r.amount || '';
+        $('inWeight').value = r.weight || '';
+        $('inNote').value = r.note || '';
+        renderAll();
+        $('inAmount').focus();
       }
     });
-    window.addEventListener('pointermove', e => {
-      if (drag) { view.px = drag.px + e.clientX - drag.x; view.py = drag.py + e.clientY - drag.y; applyView(); }
-      if (rDrag) { const r = $('viewport').getBoundingClientRect(); $('ruler').style.top = Math.max(5, Math.min(95, (e.clientY - r.top) / r.height * 100)) + '%'; }
-    });
-    window.addEventListener('pointerup', () => { drag = null; rDrag = false; });
-    $('ruler').addEventListener('pointerdown', e => { e.stopPropagation(); rDrag = true; });
-    $('pinLayer').addEventListener('click', e => { const p = e.target.closest('[data-pid]'); if (p) { e.stopPropagation(); actPin = p.dataset.pid; render(); } });
 
-    $('btnPaste').addEventListener('click', () => $('pasteModal').classList.remove('hidden'));
-    $('pasteArea').addEventListener('input', () => {
-      parsedList = parseText($('pasteArea').value);
-      $('btnImportPaste').disabled = !parsedList.length;
-      const st = stats(parsedList);
-      $('pastePreview').textContent = parsedList.length ? `استُخرج ${parsedList.length} بند — مبيعات: ${fmt(st.sc, 0)} • مشتريات: ${fmt(st.bc, 0)} • خرجيات: ${fmt(st.ec, 0)}` : 'لم يتم العثور على أرقام.';
-    });
-    $('btnImportPaste').addEventListener('click', () => {
-      pushUndo(); parsedList.forEach(x => state.items.push({ id: uid(), ...x, pin: null }));
-      $('pasteModal').classList.add('hidden'); $('pasteArea').value = ''; $('pastePreview').textContent = ''; $('btnImportPaste').disabled = true;
-      save(); render(); toast(`تمت إضافة ${parsedList.length} بند ✓`);
+    $('btnUndo').addEventListener('click', () => {
+      if (!undoStack.length) return;
+      state.rows = JSON.parse(undoStack.pop());
+      $('btnUndo').disabled = undoStack.length === 0;
+      cancelEdit(); save(); renderAll(); toast('تم التراجع');
     });
 
-    const updRep = () => $('repText').textContent = reportText($('repDetails').checked);
-    $('btnReport').addEventListener('click', () => { updRep(); $('reportModal').classList.remove('hidden'); });
-    $('repDetails').addEventListener('change', updRep);
-    $('btnCopyWa').addEventListener('click', async () => toast(await copy($('repText').textContent) ? 'تم نسخ تقرير واتساب ✓' : 'حدد النص وانسخه يدوياً'));
-    $('btnCsv').addEventListener('click', () => {
-      const qv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const rows = [['#','التاريخ','القسم','التفاصيل','الوزن','المبلغ الصافي'].map(qv).join(',')];
-      state.items.forEach((it, i) => { const m = META[it.type] || META.sale; rows.push([i+1, state.date, m.l, it.note, it.weight.toFixed(2), (it.amount * m.cash).toFixed(2)].map(qv).join(',')); });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' })); a.download = `mizan-${state.date}.csv`; a.click();
-    });
-    $('btnPrint').addEventListener('click', () => { $('reportModal').classList.add('hidden'); window.print(); });
-    $('btnSaveSnap').addEventListener('click', saveSnap); $('btnSaveSnap2').addEventListener('click', saveSnap);
-    document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => $(b.dataset.close).classList.add('hidden')));
-
-    const updQs = () => {
-      const act = qsItems.filter(x => x.a), tot = act.reduce((s, x) => s + x.v, 0);
-      $('qsTotal').textContent = `${fmt(tot)} ${qsUnit}`; $('qsSend').disabled = !act.length;
-      $('qsChips').innerHTML = qsItems.map((x, i) => `<button data-qi="${i}" type="button" class="btn btn-sm tabular ${x.a ? 'btn-gold' : ''}" style="${x.a ? '' : 'opacity:.45;text-decoration:line-through'}">${fmt(x.v)}</button>`).join('');
+    // Report & Export
+    const openReport = () => {
+      $('repText').textContent = buildReport($('repDetails').checked);
+      $('reportModal').classList.remove('hidden');
     };
-    document.querySelectorAll('.qu-btn').forEach(b => b.addEventListener('click', () => { qsUnit = b.dataset.qunit; document.querySelectorAll('.qu-btn').forEach(x => x.classList.toggle('active', x === b)); updQs(); }));
-    $('qsInput').addEventListener('input', () => { qsItems = [...toEn($('qsInput').value).replace(/٫/g, '.').matchAll(/-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?/g)].map(m => ({ v: parseFloat(m[0].replace(/,/g, '')), a: true })).filter(x => Number.isFinite(x.v)); updQs(); });
-    $('qsChips').addEventListener('click', e => { const b = e.target.closest('[data-qi]'); if (b) { qsItems[+b.dataset.qi].a = !qsItems[+b.dataset.qi].a; updQs(); } });
-    $('qsClear').addEventListener('click', () => { $('qsInput').value = ''; qsItems = []; updQs(); });
-    $('qsSend').addEventListener('click', () => {
-      const tot = qsItems.filter(x => x.a).reduce((s, x) => s + x.v, 0); pushUndo();
-      state.items.push({ id: uid(), type: 'sale', weight: qsUnit === 'جم' ? +tot.toFixed(2) : 0, amount: qsUnit === 'ر.س' ? +tot.toFixed(2) : 0, note: `مجموع سريع (${qsItems.filter(x => x.a).length})`, pin: null });
-      save(); render(); document.querySelector('[data-tab="work"]').click(); toast('تم إرسال المجموع ✓');
+    $('btnOpenReport').addEventListener('click', openReport);
+    $('repDetails').addEventListener('change', () => { $('repText').textContent = buildReport($('repDetails').checked); });
+    const doCopyWa = async () => toast(await copyText(buildReport($('repDetails').checked)) ? 'تم نسخ تقرير واتساب ✓' : 'حدد النص وانسخه يدوياً');
+    $('btnCopyWaModal').addEventListener('click', doCopyWa);
+    $('btnCopyWaInline').addEventListener('click', doCopyWa);
+    $('btnCsvModal').addEventListener('click', exportCsv);
+    $('btnCsvInline').addEventListener('click', exportCsv);
+    const doPrint = () => { $('reportModal').classList.add('hidden'); window.print(); };
+    $('btnPrintModal').addEventListener('click', doPrint);
+    $('btnPrintInline').addEventListener('click', doPrint);
+    $('btnSaveSnapInline').addEventListener('click', saveSnapshot);
+    $('btnSaveSnapModal').addEventListener('click', saveSnapshot);
+    $('btnSaveSnapHist').addEventListener('click', saveSnapshot);
+
+    // New Day Modal
+    $('btnNewDayModal').addEventListener('click', () => $('newDayModal').classList.remove('hidden'));
+    $('btnConfirmNewDay').addEventListener('click', () => {
+      const c = calcTotals();
+      if ($('chkSaveBeforeNew').checked) saveSnapshot();
+      const carry = $('chkCarryBal').checked ? (state.actualBal !== '' ? state.actualBal : (c.reqBal > 0 ? String(c.reqBal) : '')) : '';
+      state = { date: today(), shop: state.shop, sheetNo: '', incoming: '', prevBal: carry, actualBal: '', rows: emptyRows() };
+      undoStack = []; $('btnUndo').disabled = true;
+      cancelEdit(); save(); activeNav = 'sale'; renderAll();
+      $('newDayModal').classList.add('hidden');
+      toast('تم فتح يوم جديد ✓');
     });
 
+    // History actions
     $('historyList').addEventListener('click', e => {
-      const l = e.target.closest('[data-hl]'), d = e.target.closest('[data-hd]');
-      if (l) { const h = hist.find(x => x.id === l.dataset.hl); if (h) { pushUndo(); state.date = h.date; state.shop = h.shop || ''; state.items = JSON.parse(JSON.stringify(h.items)); state.paperTotals = h.paperTotals || null; state.prevBal = h.prevBal || ''; state.incoming = h.incoming || ''; state.actualBal = h.actualBal || ''; save(); render(); document.querySelector('[data-tab="work"]').click(); } }
-      else if (d) { hist = hist.filter(x => x.id !== d.dataset.hd); try { localStorage.setItem(HK, JSON.stringify(hist)); } catch (_) {} render(); }
+      const loadBtn = e.target.closest('[data-hload]');
+      const delBtn = e.target.closest('[data-hdel]');
+      if (loadBtn) {
+        const snap = hist.find(h => h.id === loadBtn.dataset.hload);
+        if (!snap) return;
+        pushUndo();
+        state = {
+          date: snap.date, shop: snap.shop || '', sheetNo: snap.sheetNo || '',
+          incoming: snap.incoming || '', prevBal: snap.prevBal || '', actualBal: snap.actualBal || '',
+          rows: { ...emptyRows(), ...JSON.parse(JSON.stringify(snap.rows)) }
+        };
+        save(); activeNav = 'summary'; renderAll(); toast(`تم فتح يوم ${snap.date}`);
+      } else if (delBtn) {
+        hist = hist.filter(h => h.id !== delBtn.dataset.hdel);
+        try { localStorage.setItem(HK, JSON.stringify(hist)); } catch (_) {}
+        renderAll(); toast('تم حذف السجل');
+      }
     });
 
-    window.addEventListener('resize', () => { if (state.img) fitImg(); });
-    load(); setType('sale'); render();
-    if (state.img) loadImg(state.img);
+    // Optional reference photo viewer (pure local preview, zero AI)
+    $('refPhotoInput').addEventListener('change', e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        $('refImg').src = ev.target.result;
+        $('refBody').classList.remove('hidden');
+        $('btnToggleRef').classList.remove('hidden');
+        $('btnToggleRef').textContent = 'إخفاء';
+        $('btnClearRef').classList.remove('hidden');
+      };
+      r.readAsDataURL(f);
+      e.target.value = '';
+    });
+    $('btnToggleRef').addEventListener('click', () => {
+      const hide = !$('refBody').classList.contains('hidden');
+      $('refBody').classList.toggle('hidden', hide);
+      $('btnToggleRef').textContent = hide ? 'إظهار' : 'إخفاء';
+    });
+    $('btnClearRef').addEventListener('click', () => {
+      $('refImg').src = '';
+      $('refBody').classList.add('hidden');
+      $('btnToggleRef').classList.add('hidden');
+      $('btnClearRef').classList.add('hidden');
+    });
+
+    // Close modals
+    document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => $(b.dataset.close).classList.add('hidden')));
+    ['reportModal', 'newDayModal'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) $(id).classList.add('hidden'); }));
+
+    // Init
+    load();
+    renderAll();
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
     }
