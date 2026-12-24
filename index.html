@@ -272,6 +272,24 @@
     .p-kpi.pk-in { border-color: var(--sale-bd); border-right-color: var(--sale); }
     .p-kpi.pk-out { border-color: var(--buy-bd); border-right-color: var(--buy); }
     .p-kpi.pk-net { border-color: var(--gold-bd); border-right-color: var(--gold-fill); background: linear-gradient(180deg, var(--gold-bg), var(--content)); }
+    .p-kpi .w-pill { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 6px; font-size: 12px; font-weight: 800; background: var(--card); border: 1px solid var(--border); color: var(--text); }
+    .p-kpi.pk-sale .w-pill { border-color: var(--sale-bd); color: var(--sale); }
+    .p-kpi.pk-buy .w-pill { border-color: var(--buy-bd); color: var(--buy); }
+    .p-kpi.pk-net .w-pill { border-color: var(--gold-bd); color: var(--gold); }
+
+    .weight-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .w-box { background: linear-gradient(180deg, var(--gold-bg), var(--card)); border: 1.5px solid var(--gold-bd); border-radius: 11px; padding: 8px 10px; min-width: 0; text-align: center; }
+    .w-box small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+    .w-box strong { display: block; font-size: 15px; font-weight: 800; margin-top: 2px; line-height: 1.25; }
+    .w-box.wb-sale { border-color: var(--sale-bd); background: linear-gradient(180deg, var(--sale-bg), var(--card)); }
+    .w-box.wb-sale strong { color: var(--sale); }
+    .w-box.wb-buy { border-color: var(--buy-bd); background: linear-gradient(180deg, var(--buy-bg), var(--card)); }
+    .w-box.wb-buy strong { color: var(--buy); }
+    .w-box.wb-net strong { color: var(--gold); }
+    @media (max-width: 420px) {
+      .weight-strip { grid-template-columns: 1fr 1fr; }
+      .weight-strip .w-box.wb-net { grid-column: span 2; }
+    }
 
     .months-grid { display: flex; flex-direction: column; gap: 10px; }
     .month-card { border: 1px solid var(--border); border-radius: 12px; padding: 11px; background: var(--card); display: flex; flex-direction: column; gap: 9px; }
@@ -282,7 +300,8 @@
     .m-rect { background: var(--content); border: 1px solid var(--border); border-right-width: 3px; border-radius: 8px; padding: 7px 9px; min-width: 0; }
     .m-rect small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
     .m-rect strong { display: block; font-size: 14px; font-weight: 800; margin-top: 2px; }
-    .m-rect span { display: block; font-size: 11px; color: var(--muted); }
+    .m-rect span { display: block; font-size: 11.5px; color: var(--text); font-weight: 700; margin-top: 2px; }
+    .m-rect span.muted-s { color: var(--muted); font-weight: 500; font-size: 11px; }
     .m-rect.pk-sale { border-right-color: var(--sale); }
     .m-rect.pk-buy { border-right-color: var(--buy); }
     .m-rect.pk-labor { border-right-color: var(--labor); }
@@ -291,6 +310,14 @@
     .m-rect.pk-worker { border-right-color: var(--worker); }
     .m-rect.pk-card { border-right-color: var(--cardpay); }
     .m-rect.pk-net { border-right-color: var(--gold-fill); background: var(--gold-bg); border-color: var(--gold-bd); }
+
+    .rep-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rep-presets .btn { flex: 1 1 auto; min-width: 68px; padding: 6px 8px; min-height: 34px; font-size: 12px; }
+    .date-range-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--content); border: 1px solid var(--border); border-radius: 10px; padding: 9px; }
+    .date-range-row label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); font-weight: 700; }
+    .date-range-row input { width: 100%; height: 38px; font-size: 13px; }
+    .hist-presets { display: flex; flex-wrap: wrap; gap: 5px; }
+    .hist-presets .btn { padding: 4px 9px; min-height: 30px; font-size: 11.5px; }
 
     .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .filter-bar select, .filter-bar input { padding: 7px 10px; font-size: 13px; min-height: 38px; }
@@ -586,18 +613,31 @@
         </div>
       </div>
 
-      <!-- Month / Year Filter & Search -->
+      <!-- Month / Year / Custom Range Filter & Search -->
+      <div class="hist-presets" id="histPresets">
+        <button data-hp="all" type="button" class="btn btn-sm btn-gold">الكل</button>
+        <button data-hp="7d" type="button" class="btn btn-sm">أسبوع (7 أيام)</button>
+        <button data-hp="30d" type="button" class="btn btn-sm">شهر (30 يوم)</button>
+        <button data-hp="60d" type="button" class="btn btn-sm">شهرين</button>
+        <button data-hp="90d" type="button" class="btn btn-sm">3 شهور</button>
+        <button data-hp="custom" type="button" class="btn btn-sm">فترة مخصصة</button>
+      </div>
       <div class="filter-bar">
         <select id="histYearFilter" aria-label="تصفية بالسنة"></select>
         <select id="histMonthFilter" aria-label="تصفية بالشهر"></select>
-        <input id="histSearch" type="search" placeholder="بحث بالتاريخ أو رقم الورقة أو الملاحظات..." style="flex:1;min-width:180px" />
+        <input id="histSearch" type="search" placeholder="بحث بالتاريخ أو رقم الورقة أو الملاحظات..." style="flex:1;min-width:160px" />
+      </div>
+      <div id="histCustomDates" class="date-range-row hidden">
+        <label><span>من تاريخ</span><input id="histFrom" type="date" /></label>
+        <label><span>إلى تاريخ</span><input id="histTo" type="date" /></label>
       </div>
 
-      <!-- Filtered Period Totals (10 Individual Rectangular Boxes) -->
+      <!-- Filtered Period Totals (Prominent Weights Strip + 10 Individual Rectangular Boxes) -->
       <div class="period-title">
         <span id="periodTitleText">المجاميع الإجمالية</span>
         <span class="badge b-gold tabular" id="periodDaysBadge">0 يوم</span>
       </div>
+      <div id="periodWeights" class="weight-strip"></div>
       <div class="period-kpis" id="periodKpis"></div>
 
       <!-- Month-by-Month Breakdown (each month has its own rectangular boxes) -->
@@ -634,7 +674,7 @@
     </section>
   </div>
 
-  <!-- MODAL: Report / WhatsApp (Daily + Monthly Manager Report) -->
+  <!-- MODAL: Report / WhatsApp (Flexible Period + Daily Report) -->
   <div id="reportModal" class="modal-bg hidden">
     <div class="modal">
       <div class="modal-hdr">
@@ -642,9 +682,15 @@
         <button data-close="reportModal" type="button" class="btn btn-sm">✕</button>
       </div>
       <div class="modal-body">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-          <button id="repTabMonth" type="button" class="btn btn-primary btn-sm">تقرير شهري للمدير</button>
-          <button id="repTabDay" type="button" class="btn btn-sm">تقرير اليوم</button>
+        <div class="rep-presets" id="repPresets">
+          <button data-rmode="day" type="button" class="btn btn-sm">اليوم</button>
+          <button data-rmode="7d" type="button" class="btn btn-sm">أسبوع (7 أيام)</button>
+          <button data-rmode="30d" type="button" class="btn btn-sm">شهر (30 يوم)</button>
+          <button data-rmode="month" type="button" class="btn btn-primary btn-sm">شهر محدد</button>
+          <button data-rmode="60d" type="button" class="btn btn-sm">شهرين</button>
+          <button data-rmode="90d" type="button" class="btn btn-sm">3 شهور</button>
+          <button data-rmode="year" type="button" class="btn btn-sm">السنة كاملة</button>
+          <button data-rmode="custom" type="button" class="btn btn-sm">فترة مخصصة</button>
         </div>
 
         <div id="repMonthControls" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
@@ -654,10 +700,18 @@
           </label>
         </div>
 
-        <label style="font-size:12.5px;display:flex;align-items:center;gap:6px;cursor:pointer">
-          <input id="repDetails" type="checkbox" />
-          <span id="repDetailsLabel">تضمين ملخص كل يوم داخل التقرير الشهري</span>
-        </label>
+        <div id="repCustomDates" class="date-range-row hidden">
+          <label><span>من تاريخ</span><input id="repFrom" type="date" /></label>
+          <label><span>إلى تاريخ</span><input id="repTo" type="date" /></label>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span id="repRangeBadge" class="badge b-gold tabular"></span>
+          <label style="font-size:12.5px;display:flex;align-items:center;gap:6px;cursor:pointer">
+            <input id="repDetails" type="checkbox" />
+            <span id="repDetailsLabel">تضمين ملخص كل يوم داخل التقرير</span>
+          </label>
+        </div>
 
         <pre id="repText" class="report"></pre>
       </div>
@@ -665,7 +719,7 @@
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <a id="btnSendWaModal" href="https://wa.me/" target="_blank" rel="noopener" class="btn btn-sale">إرسال عبر واتساب</a>
           <button id="btnCopyWaModal" type="button" class="btn btn-gold">نسخ النص</button>
-          <button id="btnCsvModal" type="button" class="btn">Excel الشهر</button>
+          <button id="btnCsvModal" type="button" class="btn">Excel الفترة</button>
           <button id="btnPrintModal" type="button" class="btn">طباعة</button>
         </div>
         <button id="btnSaveSnapModal" type="button" class="btn btn-primary">حفظ اليوم</button>
@@ -896,6 +950,11 @@
       d.setUTCDate(d.getUTCDate() + 1);
       return d.toISOString().slice(0, 10);
     };
+    const shiftDaysIso = (endIso, deltaDays) => {
+      const d = new Date((endIso || today()) + 'T12:00:00Z');
+      d.setUTCDate(d.getUTCDate() + deltaDays);
+      return d.toISOString().slice(0, 10);
+    };
     const emptyRows = () => ({ sale: [], buy: [], labor: [], other: [], worker: [], est: [], card: [] });
 
     let state = {
@@ -921,6 +980,7 @@
     let activeNav = 'sale';
     let editCtx = null;
     let histYear = 'all', histMonth = 'all', histQuery = '';
+    let histPreset = 'all', histFrom = '', histTo = '';
     let pendingRestore = null;
     let pendingResetAction = null;
 
@@ -1302,13 +1362,46 @@
       }
     }
 
+    function getAnchorEndDate() {
+      const cands = [today(), state.date, hist[0]?.date].filter(Boolean).sort();
+      return cands[cands.length - 1] || today();
+    }
+
+    function getPresetRange(preset) {
+      const end = getAnchorEndDate();
+      if (preset === '7d') return { from: shiftDaysIso(end, -6), to: end, label: 'آخر 7 أيام (أسبوع)' };
+      if (preset === '30d') return { from: shiftDaysIso(end, -29), to: end, label: 'آخر 30 يوم (شهر)' };
+      if (preset === '60d') return { from: shiftDaysIso(end, -59), to: end, label: 'آخر 60 يوم (شهرين)' };
+      if (preset === '90d') return { from: shiftDaysIso(end, -89), to: end, label: 'آخر 90 يوم (3 شهور)' };
+      if (preset === 'year') {
+        const yy = String(state.date || hist[0]?.date || today()).slice(0, 4);
+        return { from: `${yy}-01-01`, to: `${yy}-12-31`, label: `سنة ${yy} كاملة` };
+      }
+      return null;
+    }
+
     function getFilteredHistory() {
       const ql = toEn(histQuery).trim().toLowerCase();
+      let rangeFrom = '', rangeTo = '';
+      if (histPreset === 'custom') {
+        const a = histFrom || '', b = histTo || '';
+        if (a && b && a > b) { rangeFrom = b; rangeTo = a; }
+        else { rangeFrom = a; rangeTo = b; }
+      } else if (histPreset !== 'all') {
+        const pr = getPresetRange(histPreset);
+        if (pr) { rangeFrom = pr.from; rangeTo = pr.to; }
+      }
       return hist.filter(h => {
-        const y = String(h.date || '').slice(0, 4);
-        const m = String(h.date || '').slice(5, 7);
-        if (histYear !== 'all' && y !== histYear) return false;
-        if (histMonth !== 'all' && m !== histMonth) return false;
+        const d = String(h.date || '');
+        if (histPreset !== 'all') {
+          if (rangeFrom && d < rangeFrom) return false;
+          if (rangeTo && d > rangeTo) return false;
+        } else {
+          const y = d.slice(0, 4);
+          const m = d.slice(5, 7);
+          if (histYear !== 'all' && y !== histYear) return false;
+          if (histMonth !== 'all' && m !== histMonth) return false;
+        }
         if (ql) {
           const notes = SEC_KEYS.map(k => (h.rows?.[k] || []).map(r => r.note || '').join(' ')).join(' ');
           const hay = `${h.date} ${h.sheetNo || ''} ${h.shop || ''} ${notes}`.toLowerCase();
@@ -1332,6 +1425,14 @@
       // Show native mobile share button when supported
       $('btnShareBackup').classList.toggle('hidden', !(navigator.canShare && typeof File !== 'undefined'));
 
+      // Sync preset chips & custom date row
+      document.querySelectorAll('#histPresets [data-hp]').forEach(btn => {
+        btn.className = btn.dataset.hp === histPreset ? 'btn btn-sm btn-gold' : 'btn btn-sm';
+      });
+      $('histCustomDates').classList.toggle('hidden', histPreset !== 'custom');
+      if (document.activeElement !== $('histFrom')) $('histFrom').value = histFrom || '';
+      if (document.activeElement !== $('histTo')) $('histTo').value = histTo || '';
+
       // Populate year/month filters
       const years = [...new Set(hist.map(h => String(h.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
       if (histYear !== 'all' && !years.includes(histYear)) histYear = 'all';
@@ -1347,10 +1448,19 @@
 
       const list = getFilteredHistory();
 
-      // Period summary totals (10 individual rectangular boxes)
-      const periodTitle = histMonth !== 'all'
-        ? `مجاميع شهر ${MONTHS_AR[histMonth] || histMonth}${histYear !== 'all' ? ' ' + histYear : ''}`
-        : (histYear !== 'all' ? `مجاميع سنة ${histYear}` : 'المجاميع الإجمالية لكل الأيام');
+      // Period summary title
+      let periodTitle = 'المجاميع الإجمالية لكل الأيام';
+      if (histPreset === 'custom') {
+        const a = histFrom || 'البداية', b = histTo || 'اليوم';
+        periodTitle = `مجاميع من ${a} إلى ${b}`;
+      } else if (histPreset !== 'all') {
+        const pr = getPresetRange(histPreset);
+        periodTitle = pr ? `مجاميع ${pr.label} (${pr.from} إلى ${pr.to})` : periodTitle;
+      } else if (histMonth !== 'all') {
+        periodTitle = `مجاميع شهر ${MONTHS_AR[histMonth] || histMonth}${histYear !== 'all' ? ' ' + histYear : ''}`;
+      } else if (histYear !== 'all') {
+        periodTitle = `مجاميع سنة ${histYear}`;
+      }
       $('periodTitleText').textContent = periodTitle;
       $('periodDaysBadge').textContent = `${list.length} يوم`;
 
@@ -1368,9 +1478,16 @@
       };
 
       const g = sumGroup(list);
+
+      // Dedicated prominent 3-box total weights strip
+      $('periodWeights').innerHTML = `
+        <div class="w-box wb-sale"><small>إجمالي وزن المبيعات</small><strong class="tabular">${fmt(g.sW)} جم</strong></div>
+        <div class="w-box wb-buy"><small>إجمالي وزن المشتريات</small><strong class="tabular">${fmt(g.bW)} جم</strong></div>
+        <div class="w-box wb-net"><small>صافي الوزن الخارج</small><strong class="tabular">${fmt(g.netW)} جم</strong></div>`;
+
       $('periodKpis').innerHTML = `
-        <div class="p-kpi pk-sale"><small>إجمالي المبيعات</small><strong class="tabular" style="color:var(--sale)">${fmtMoney(g.sA)} ر.س</strong><span class="tabular">الوزن: <b>${fmt(g.sW)} جم</b></span></div>
-        <div class="p-kpi pk-buy"><small>إجمالي المشتريات</small><strong class="tabular" style="color:var(--buy)">${fmtMoney(g.bA)} ر.س</strong><span class="tabular">الوزن: <b>${fmt(g.bW)} جم</b></span></div>
+        <div class="p-kpi pk-sale"><small>إجمالي المبيعات</small><strong class="tabular" style="color:var(--sale)">${fmtMoney(g.sA)} ر.س</strong><span class="w-pill tabular">الوزن: ${fmt(g.sW)} جم</span></div>
+        <div class="p-kpi pk-buy"><small>إجمالي المشتريات</small><strong class="tabular" style="color:var(--buy)">${fmtMoney(g.bA)} ر.س</strong><span class="w-pill tabular">الوزن: ${fmt(g.bW)} جم</span></div>
         <div class="p-kpi pk-labor"><small>إجمالي الأجور</small><strong class="tabular" style="color:var(--labor)">${fmtMoney(g.laborA)} ر.س</strong><span>مجموع أجور الفترة</span></div>
         <div class="p-kpi pk-other"><small>إجمالي المصروفات</small><strong class="tabular" style="color:var(--other)">${fmtMoney(g.otherA)} ر.س</strong><span>مصروفات أخرى</span></div>
         <div class="p-kpi pk-est"><small>مصروفات المؤسسة</small><strong class="tabular" style="color:var(--est)">${fmtMoney(g.estA)} ر.س</strong><span>مجموع المؤسسة</span></div>
@@ -1378,7 +1495,7 @@
         <div class="p-kpi pk-card"><small>إجمالي الشبكة</small><strong class="tabular" style="color:var(--cardpay)">${fmtMoney(g.cardA)} ر.س</strong><span>مدى / بطاقة</span></div>
         <div class="p-kpi pk-in"><small>إجمالي الواردات</small><strong class="tabular" style="color:var(--sale)">${fmtMoney(g.incA)} ر.س</strong><span>مبالغ واردة</span></div>
         <div class="p-kpi pk-out"><small>الإجمالي الكلي للخارج</small><strong class="tabular" style="color:var(--buy)">${fmtMoney(g.totalOutA)} ر.س</strong><span>مشتريات + مصاريف + شبكة</span></div>
-        <div class="p-kpi pk-net"><small>صافي الحركة</small><strong class="tabular" style="color:${g.netA < 0 ? 'var(--buy)' : 'var(--gold)'}">${fmtMoney(g.netA)} ر.س</strong><span class="tabular">صافي وزن: <b>${fmt(g.netW)} جم</b></span></div>`;
+        <div class="p-kpi pk-net"><small>صافي الحركة</small><strong class="tabular" style="color:${g.netA < 0 ? 'var(--buy)' : 'var(--gold)'}">${fmtMoney(g.netA)} ر.س</strong><span class="w-pill tabular">صافي وزن: ${fmt(g.netW)} جم</span></div>`;
 
       // Month-by-Month Breakdown Cards
       const mbWrap = $('monthlyBreakdownWrap');
@@ -1409,15 +1526,20 @@
                   <button data-mopen="${ym}" type="button" class="btn btn-sm btn-gold">عرض أيام الشهر</button>
                 </div>
               </div>
+              <div class="weight-strip">
+                <div class="w-box wb-sale"><small>وزن المبيعات</small><strong class="tabular">${fmt(mg.sW)} جم</strong></div>
+                <div class="w-box wb-buy"><small>وزن المشتريات</small><strong class="tabular">${fmt(mg.bW)} جم</strong></div>
+                <div class="w-box wb-net"><small>صافي الوزن</small><strong class="tabular">${fmt(mg.netW)} جم</strong></div>
+              </div>
               <div class="month-boxes">
                 <div class="m-rect pk-sale"><small>المبيعات</small><strong class="tabular" style="color:var(--sale)">${fmtMoney(mg.sA)} ر.س</strong><span class="tabular">الوزن: ${fmt(mg.sW)} جم</span></div>
                 <div class="m-rect pk-buy"><small>المشتريات</small><strong class="tabular" style="color:var(--buy)">${fmtMoney(mg.bA)} ر.س</strong><span class="tabular">الوزن: ${fmt(mg.bW)} جم</span></div>
-                <div class="m-rect pk-labor"><small>الأجور</small><strong class="tabular" style="color:var(--labor)">${fmtMoney(mg.laborA)} ر.س</strong><span>إجمالي الأجور</span></div>
-                <div class="m-rect pk-other"><small>مصروفات أخرى</small><strong class="tabular" style="color:var(--other)">${fmtMoney(mg.otherA)} ر.س</strong><span>إجمالي المصروفات</span></div>
-                <div class="m-rect pk-est"><small>مصروفات المؤسسة</small><strong class="tabular" style="color:var(--est)">${fmtMoney(mg.estA)} ر.س</strong><span>إجمالي المؤسسة</span></div>
-                <div class="m-rect pk-worker"><small>مصروفات عمال</small><strong class="tabular" style="color:var(--worker)">${fmtMoney(mg.workerA)} ر.س</strong><span>إجمالي العمال</span></div>
-                <div class="m-rect pk-card"><small>الشبكة</small><strong class="tabular" style="color:var(--cardpay)">${fmtMoney(mg.cardA)} ر.س</strong><span>مدى / بطاقة</span></div>
-                <div class="m-rect pk-net"><small>صافي الشهر</small><strong class="tabular" style="color:${mg.netA < 0 ? 'var(--buy)' : 'var(--gold)'}">${fmtMoney(mg.netA)} ر.س</strong><span class="tabular">خارج: ${fmtMoney(mg.totalOutA)} • ${fmt(mg.netW)} جم</span></div>
+                <div class="m-rect pk-labor"><small>الأجور</small><strong class="tabular" style="color:var(--labor)">${fmtMoney(mg.laborA)} ر.س</strong><span class="muted-s">إجمالي الأجور</span></div>
+                <div class="m-rect pk-other"><small>مصروفات أخرى</small><strong class="tabular" style="color:var(--other)">${fmtMoney(mg.otherA)} ر.س</strong><span class="muted-s">إجمالي المصروفات</span></div>
+                <div class="m-rect pk-est"><small>مصروفات المؤسسة</small><strong class="tabular" style="color:var(--est)">${fmtMoney(mg.estA)} ر.س</strong><span class="muted-s">إجمالي المؤسسة</span></div>
+                <div class="m-rect pk-worker"><small>مصروفات عمال</small><strong class="tabular" style="color:var(--worker)">${fmtMoney(mg.workerA)} ر.س</strong><span class="muted-s">إجمالي العمال</span></div>
+                <div class="m-rect pk-card"><small>الشبكة</small><strong class="tabular" style="color:var(--cardpay)">${fmtMoney(mg.cardA)} ر.س</strong><span class="muted-s">مدى / بطاقة</span></div>
+                <div class="m-rect pk-net"><small>صافي الشهر</small><strong class="tabular" style="color:${mg.netA < 0 ? 'var(--buy)' : 'var(--gold)'}">${fmtMoney(mg.netA)} ر.س</strong><span class="muted-s tabular">خارج: ${fmtMoney(mg.totalOutA)} • ${fmt(mg.netW)} جم</span></div>
               </div>
             </div>`;
         }).join('');
@@ -1609,12 +1731,14 @@
         state.sheetNo ? `رقم الورقة: ${state.sheetNo}` : '',
         `التاريخ: ${state.date}`,
         '━━━━━━━━━━━━━━━━━━',
-        `إجمالي المبيعات: ${fmtMoney(c.t.sale.amt)} ر.س (${fmt(c.t.sale.w)} جم)`,
+        `إجمالي المبيعات: ${fmtMoney(c.t.sale.amt)} ر.س`,
+        `إجمالي وزن المبيعات: ${fmt(c.t.sale.w)} جم`,
         c.incoming > 0 ? `الواردات: ${fmtMoney(c.incoming)} ر.س` : '',
         c.prevBal > 0 ? `الرصيد السابق: ${fmtMoney(c.prevBal)} ر.س` : '',
         `المجموع (الوارد): ${fmtMoney(c.rightTotal)} ر.س`,
         '━━━━━━━━━━━━━━━━━━',
-        `إجمالي المشتريات: ${fmtMoney(c.t.buy.amt)} ر.س (${fmt(c.t.buy.w)} جم)`,
+        `إجمالي المشتريات: ${fmtMoney(c.t.buy.amt)} ر.س`,
+        `إجمالي وزن المشتريات: ${fmt(c.t.buy.w)} جم`,
         `أجور: ${fmtMoney(c.t.labor.amt)} ر.س`,
         `مصروفات أخرى: ${fmtMoney(c.t.other.amt)} ر.س`,
         c.t.worker.amt > 0 ? `مصروفات عمال: ${fmtMoney(c.t.worker.amt)} ر.س` : '',
@@ -1637,34 +1761,45 @@
       return L.filter(Boolean).join('\n');
     }
 
-    function getMonthEntriesWithLiveToday(ym) {
-      const saved = hist.filter(h => String(h.date || '').startsWith(ym));
+    function getEntriesForRange(fromIso, toIso) {
+      let f = fromIso || '', t = toIso || '';
+      if (f && t && f > t) { const tmp = f; f = t; t = tmp; }
+      const saved = hist.filter(h => {
+        const d = String(h.date || '');
+        if (!d) return false;
+        if (f && d < f) return false;
+        if (t && d > t) return false;
+        return true;
+      });
       const cNow = calcFor(state);
-      const curYm = String(state.date || '').slice(0, 7);
+      const curDate = String(state.date || '');
+      const inRange = (!f || curDate >= f) && (!t || curDate <= t);
       const hasLiveData = cNow.rowCount > 0 || cNow.prevBal > 0 || cNow.actualBal > 0 || cNow.incoming > 0;
-      const alreadyInSaved = saved.some(h => (state.recordId && h.id === state.recordId) || (h.date === state.date && String(h.sheetNo || '') === String(state.sheetNo || '')));
+      const matchIdx = saved.findIndex(h => (state.recordId && h.id === state.recordId) || (h.date === state.date && String(h.sheetNo || '') === String(state.sheetNo || '')));
       const out = [...saved];
       let includesUnsavedToday = false;
-      if (curYm === ym && hasLiveData && !alreadyInSaved) {
+      if (inRange && hasLiveData && matchIdx === -1) {
         out.push({ ...state, _unsaved: true });
         includesUnsavedToday = true;
-      } else if (curYm === ym && hasLiveData && alreadyInSaved && state.dirty) {
-        // Use latest unsaved edits for the currently open day
-        const idx = out.findIndex(h => (state.recordId && h.id === state.recordId) || (h.date === state.date && String(h.sheetNo || '') === String(state.sheetNo || '')));
-        if (idx >= 0) { out[idx] = { ...state, _unsaved: true }; includesUnsavedToday = true; }
+      } else if (inRange && hasLiveData && matchIdx >= 0 && state.dirty) {
+        out[matchIdx] = { ...state, _unsaved: true };
+        includesUnsavedToday = true;
       }
       out.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
-      return { list: out, includesUnsavedToday };
+      return { list: out, includesUnsavedToday, from: f, to: t };
     }
 
-    function exportCsvMonth(ym) {
-      const { list } = getMonthEntriesWithLiveToday(ym);
-      if (!list.length) { toast('لا توجد أيام مسجّلة في هذا الشهر'); return; }
-      const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    function getMonthEntriesWithLiveToday(ym) {
       const [yy, mm] = ym.split('-');
-      const mLabel = `${MONTHS_AR[mm] || mm} ${yy}`;
+      const lastD = new Date(Date.UTC(parseInt(yy, 10), parseInt(mm, 10), 0)).getUTCDate();
+      return getEntriesForRange(`${ym}-01`, `${ym}-${String(lastD).padStart(2, '0')}`);
+    }
+
+    function exportCsvRange(list, title, fname) {
+      if (!list || !list.length) { toast('لا توجد أيام مسجّلة في هذه الفترة'); return; }
+      const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const lines = [
-        [`تقرير شهر ${mLabel} — ميزان اليوم`].map(q).join(','),
+        [`تقرير ${title} — ميزان اليوم`].map(q).join(','),
         ['التاريخ','رقم الورقة','المحل/الموظف','المبيعات (ر.س)','وزن المبيعات (جم)','الواردات','الرصيد السابق','المشتريات (ر.س)','وزن المشتريات (جم)','الأجور','مصروفات أخرى','مصروفات عمال','مصروفات المؤسسة','الشبكة','الرصيد المطلوب','الرصيد الموجود','الفرق'].map(q).join(',')
       ];
       let sA = 0, sW = 0, bA = 0, bW = 0, lab = 0, oth = 0, wrk = 0, est = 0, crd = 0, inc = 0;
@@ -1681,15 +1816,22 @@
           c.reqBal.toFixed(2), h.actualBal !== '' ? c.actualBal.toFixed(2) : '', diff
         ].map(q).join(','));
       }
-      lines.push(['إجمالي الشهر', `${list.length} يوم`, state.shop || '', sA.toFixed(2), sW.toFixed(2), inc.toFixed(2), '', bA.toFixed(2), bW.toFixed(2), lab.toFixed(2), oth.toFixed(2), wrk.toFixed(2), est.toFixed(2), crd.toFixed(2), '', '', ''].map(q).join(','));
+      const netW = sW - bW;
+      lines.push(['إجمالي الفترة', `${list.length} يوم`, state.shop || '', sA.toFixed(2), sW.toFixed(2), inc.toFixed(2), '', bA.toFixed(2), bW.toFixed(2), lab.toFixed(2), oth.toFixed(2), wrk.toFixed(2), est.toFixed(2), crd.toFixed(2), '', '', `صافي الوزن: ${netW.toFixed(2)} جم`].map(q).join(','));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `mizan-month-${ym}.csv`;
+      a.download = fname;
       a.click();
-      toast(`تم تصدير Excel شهر ${mLabel} ✓`);
+      toast(`تم تصدير Excel (${title}) ✓`);
     }
 
-    function buildPeriodReport(overrideList = null, overrideTitle = null, includeDays = false, includesUnsavedToday = false) {
+    function exportCsvMonth(ym) {
+      const { list } = getMonthEntriesWithLiveToday(ym);
+      const [yy, mm] = ym.split('-');
+      exportCsvRange(list, `شهر ${MONTHS_AR[mm] || mm} ${yy}`, `mizan-month-${ym}.csv`);
+    }
+
+    function buildPeriodReport(overrideList = null, overrideTitle = null, includeDays = false, includesUnsavedToday = false, rangeText = '') {
       const list = overrideList || getFilteredHistory();
       if (!list.length) return 'لا توجد بيانات مسجّلة لهذه الفترة بعد.';
       let sA = 0, sW = 0, bA = 0, bW = 0, lab = 0, oth = 0, wrk = 0, est = 0, crd = 0, inc = 0, outAll = 0, net = 0;
@@ -1700,15 +1842,23 @@
         lab += c.t.labor.amt; oth += c.t.other.amt; wrk += c.t.worker.amt; est += c.t.est.amt; crd += c.t.card.amt;
         inc += c.incoming; outAll += c.leftTotal; net += c.dayNet;
       }
-      const title = overrideTitle || (histMonth !== 'all' ? `${MONTHS_AR[histMonth] || histMonth} ${histYear !== 'all' ? histYear : ''}` : (histYear !== 'all' ? `سنة ${histYear}` : 'كل الأيام المحفوظة'));
+      const title = overrideTitle || (histPreset === 'custom'
+        ? `من ${histFrom || 'البداية'} إلى ${histTo || 'اليوم'}`
+        : (histPreset !== 'all'
+          ? (getPresetRange(histPreset)?.label || 'الفترة المحددة')
+          : (histMonth !== 'all' ? `${MONTHS_AR[histMonth] || histMonth} ${histYear !== 'all' ? histYear : ''}` : (histYear !== 'all' ? `سنة ${histYear}` : 'كل الأيام المحفوظة'))));
       const L = [
-        `التقرير الشهري — ميزان اليوم (${title})`,
+        `تقرير ميزان اليوم — ${title}`,
+        rangeText ? `الفترة: ${rangeText}` : '',
         state.shop ? `المحل/الفرع: ${state.shop}` : '',
         `عدد الأيام: ${list.length} يوم${includesUnsavedToday ? ' (يشمل اليوم الحالي)' : ''}`,
         '━━━━━━━━━━━━━━━━━━',
-        `إجمالي المبيعات: ${fmtMoney(sA)} ر.س (${fmt(sW)} جم)`,
+        `إجمالي المبيعات: ${fmtMoney(sA)} ر.س`,
+        `إجمالي وزن المبيعات: ${fmt(sW)} جم`,
         inc > 0 ? `إجمالي الواردات: ${fmtMoney(inc)} ر.س` : '',
-        `إجمالي المشتريات: ${fmtMoney(bA)} ر.س (${fmt(bW)} جم)`,
+        '━━━━━━━━━━━━━━━━━━',
+        `إجمالي المشتريات: ${fmtMoney(bA)} ر.س`,
+        `إجمالي وزن المشتريات: ${fmt(bW)} جم`,
         `إجمالي الأجور: ${fmtMoney(lab)} ر.س`,
         `إجمالي مصروفات أخرى: ${fmtMoney(oth)} ر.س`,
         `إجمالي مصروفات عمال: ${fmtMoney(wrk)} ر.س`,
@@ -1716,8 +1866,8 @@
         `إجمالي الشبكة: ${fmtMoney(crd)} ر.س`,
         `الإجمالي الكلي للخارج: ${fmtMoney(outAll)} ر.س`,
         '━━━━━━━━━━━━━━━━━━',
-        `صافي حركة الشهر: ${fmtMoney(net)} ر.س`,
-        `صافي وزن الذهب الخارج: ${fmt(sW - bW)} جم`
+        `صافي حركة الفترة: ${fmtMoney(net)} ر.س`,
+        `صافي الوزن الخارج: ${fmt(sW - bW)} جم`
       ];
       if (includeDays) {
         L.push('━━━━━━━━━━━━━━━━━━', 'ملخص كل يوم:');
@@ -1816,7 +1966,7 @@
     $('btnSaveSnapInline').addEventListener('click', () => saveCurrentDayToHistory(false));
     $('btnSaveSnapModal').addEventListener('click', () => saveCurrentDayToHistory(false));
 
-    // Report & Export (Monthly Manager Report + Daily Report)
+    // Report & Export (Flexible Period: Day / Week / Month / Specific Month / 2M / 3M / Year / Custom)
     let repMode = 'month';
     function populateRepMonths() {
       const ymSet = new Set(hist.map(h => String(h.date || '').slice(0, 7)).filter(x => x.length === 7));
@@ -1833,26 +1983,67 @@
       else if (yms.includes(curYm)) $('repMonthSelect').value = curYm;
     }
 
-    function getCurrentReportText() {
-      const det = $('repDetails').checked;
+    function resolveReportSelection() {
+      if (repMode === 'day') {
+        return { mode: 'day', title: 'تقرير إقفال اليوم', badge: `اليوم: ${state.date}`, csvName: `mizan-${state.date}.csv` };
+      }
       if (repMode === 'month') {
         const ym = $('repMonthSelect').value || String(state.date || today()).slice(0, 7);
         const [yy, mm] = ym.split('-');
-        const { list, includesUnsavedToday } = getMonthEntriesWithLiveToday(ym);
-        return buildPeriodReport(list, `${MONTHS_AR[mm] || mm} ${yy}`, det, includesUnsavedToday);
+        const res = getMonthEntriesWithLiveToday(ym);
+        const title = `${MONTHS_AR[mm] || mm} ${yy}`;
+        return {
+          mode: 'period', list: res.list, title,
+          includesUnsavedToday: res.includesUnsavedToday,
+          rangeText: `${res.from} إلى ${res.to}`,
+          badge: `${title} • ${res.list.length} يوم`,
+          csvName: `mizan-month-${ym}.csv`
+        };
       }
-      return buildReport(det);
+      if (repMode === 'custom') {
+        const f = $('repFrom').value || '';
+        const t = $('repTo').value || '';
+        const res = getEntriesForRange(f, t);
+        const rangeText = `${res.from || 'البداية'} إلى ${res.to || 'اليوم'}`;
+        return {
+          mode: 'period', list: res.list, title: 'فترة مخصصة',
+          includesUnsavedToday: res.includesUnsavedToday,
+          rangeText,
+          badge: `${rangeText} • ${res.list.length} يوم`,
+          csvName: `mizan-custom-${res.from || 'start'}-${res.to || today()}.csv`
+        };
+      }
+      const pr = getPresetRange(repMode);
+      const res = getEntriesForRange(pr.from, pr.to);
+      return {
+        mode: 'period', list: res.list, title: pr.label,
+        includesUnsavedToday: res.includesUnsavedToday,
+        rangeText: `${res.from} إلى ${res.to}`,
+        badge: `${res.from} ← ${res.to} • ${res.list.length} يوم`,
+        csvName: `mizan-${repMode}-${res.to}.csv`
+      };
+    }
+
+    function getCurrentReportText() {
+      const det = $('repDetails').checked;
+      const sel = resolveReportSelection();
+      if (sel.mode === 'day') return buildReport(det);
+      return buildPeriodReport(sel.list, sel.title, det, sel.includesUnsavedToday, sel.rangeText);
     }
 
     function refreshReportModal() {
-      const isMonth = repMode === 'month';
-      $('repTabMonth').className = isMonth ? 'btn btn-primary btn-sm' : 'btn btn-sm';
-      $('repTabDay').className = !isMonth ? 'btn btn-primary btn-sm' : 'btn btn-sm';
-      $('repMonthControls').classList.toggle('hidden', !isMonth);
-      $('repDetailsLabel').textContent = isMonth ? 'تضمين ملخص كل يوم داخل التقرير الشهري' : 'تضمين تفاصيل كل صف في الرسالة';
-      $('btnCsvModal').textContent = isMonth ? 'Excel الشهر' : 'Excel اليوم';
-      $('repModalTitle').textContent = isMonth ? 'التقرير الشهري للمدير (واتساب)' : 'تقرير إقفال اليوم';
-      const txt = getCurrentReportText();
+      document.querySelectorAll('#repPresets [data-rmode]').forEach(btn => {
+        btn.className = btn.dataset.rmode === repMode ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+      });
+      $('repMonthControls').classList.toggle('hidden', repMode !== 'month');
+      $('repCustomDates').classList.toggle('hidden', repMode !== 'custom');
+      const isDay = repMode === 'day';
+      const sel = resolveReportSelection();
+      $('repRangeBadge').textContent = sel.badge;
+      $('repDetailsLabel').textContent = isDay ? 'تضمين تفاصيل كل صف' : 'تضمين ملخص كل يوم';
+      $('btnCsvModal').textContent = isDay ? 'Excel اليوم' : (repMode === 'month' ? 'Excel الشهر' : 'Excel الفترة');
+      $('repModalTitle').textContent = isDay ? 'تقرير إقفال اليوم' : `تقرير المدير — ${sel.title}`;
+      const txt = isDay ? buildReport($('repDetails').checked) : buildPeriodReport(sel.list, sel.title, $('repDetails').checked, sel.includesUnsavedToday, sel.rangeText);
       $('repText').textContent = txt;
       $('btnSendWaModal').href = `https://wa.me/?text=${encodeURIComponent(txt)}`;
     }
@@ -1860,20 +2051,35 @@
     $('btnOpenReport').addEventListener('click', () => {
       repMode = 'month';
       populateRepMonths();
+      if (!$('repFrom').value) $('repFrom').value = shiftDaysIso(getAnchorEndDate(), -29);
+      if (!$('repTo').value) $('repTo').value = getAnchorEndDate();
       $('repDetails').checked = false;
       refreshReportModal();
       $('reportModal').classList.remove('hidden');
     });
-    $('repTabMonth').addEventListener('click', () => { repMode = 'month'; populateRepMonths(); $('repDetails').checked = false; refreshReportModal(); });
-    $('repTabDay').addEventListener('click', () => { repMode = 'day'; $('repDetails').checked = true; refreshReportModal(); });
+    $('repPresets').addEventListener('click', e => {
+      const btn = e.target.closest('[data-rmode]');
+      if (!btn) return;
+      repMode = btn.dataset.rmode;
+      if (repMode === 'month') populateRepMonths();
+      if (repMode === 'custom') {
+        if (!$('repFrom').value) $('repFrom').value = shiftDaysIso(getAnchorEndDate(), -29);
+        if (!$('repTo').value) $('repTo').value = getAnchorEndDate();
+      }
+      $('repDetails').checked = (repMode === 'day');
+      refreshReportModal();
+    });
     $('repMonthSelect').addEventListener('change', refreshReportModal);
+    $('repFrom').addEventListener('change', refreshReportModal);
+    $('repTo').addEventListener('change', refreshReportModal);
     $('repDetails').addEventListener('change', refreshReportModal);
 
     $('btnCopyWaModal').addEventListener('click', async () => toast(await copyText(getCurrentReportText()) ? 'تم نسخ التقرير — جاهز للصق وإرساله للمدير ✓' : 'حدد النص وانسخه يدوياً'));
     $('btnCopyWaInline').addEventListener('click', async () => toast(await copyText(buildReport(true)) ? 'تم نسخ تقرير اليوم لواتساب ✓' : 'حدد النص وانسخه يدوياً'));
     $('btnCsvModal').addEventListener('click', () => {
-      if (repMode === 'month') exportCsvMonth($('repMonthSelect').value || String(state.date || today()).slice(0, 7));
-      else exportCsvDay();
+      const sel = resolveReportSelection();
+      if (sel.mode === 'day') exportCsvDay();
+      else exportCsvRange(sel.list, sel.title, sel.csvName);
     });
     $('btnCsvDayInline').addEventListener('click', exportCsvDay);
     const doPrint = () => { $('reportModal').classList.add('hidden'); window.print(); };
@@ -1917,15 +2123,27 @@
     });
 
     // History filters & actions
-    $('histYearFilter').addEventListener('change', e => { histYear = e.target.value; histMonth = 'all'; renderHistory(); });
-    $('histMonthFilter').addEventListener('change', e => { histMonth = e.target.value; renderHistory(); });
+    $('histPresets').addEventListener('click', e => {
+      const btn = e.target.closest('[data-hp]');
+      if (!btn) return;
+      histPreset = btn.dataset.hp;
+      if (histPreset === 'custom') {
+        if (!histFrom) histFrom = shiftDaysIso(getAnchorEndDate(), -29);
+        if (!histTo) histTo = getAnchorEndDate();
+      }
+      renderHistory();
+    });
+    $('histFrom').addEventListener('change', e => { histFrom = e.target.value; histPreset = 'custom'; renderHistory(); });
+    $('histTo').addEventListener('change', e => { histTo = e.target.value; histPreset = 'custom'; renderHistory(); });
+    $('histYearFilter').addEventListener('change', e => { histPreset = 'all'; histYear = e.target.value; histMonth = 'all'; renderHistory(); });
+    $('histMonthFilter').addEventListener('change', e => { histPreset = 'all'; histMonth = e.target.value; renderHistory(); });
     $('histSearch').addEventListener('input', e => { histQuery = e.target.value; renderHistory(); });
     $('monthlyBreakdown').addEventListener('click', async e => {
       const openBtn = e.target.closest('[data-mopen]');
       const copyBtn = e.target.closest('[data-mcopy]');
       if (openBtn) {
         const [yy, mm] = openBtn.dataset.mopen.split('-');
-        histYear = yy; histMonth = mm;
+        histPreset = 'all'; histYear = yy; histMonth = mm;
         renderHistory();
         $('historyList').scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else if (copyBtn) {
@@ -2081,6 +2299,7 @@
         state.recordId = null;
         state.dirty = calcFor(state).rowCount > 0;
         histYear = 'all'; histMonth = 'all'; histQuery = '';
+        histPreset = 'all'; histFrom = ''; histTo = '';
         saveHist(); saveState(false); renderAll(); renderSettingsStats();
         toast('تم حذف جميع أيام السجل السنوي ✓');
       } else if (act === 'factory') {
@@ -2094,6 +2313,7 @@
         undoStack = [];
         $('btnUndo').disabled = true;
         histYear = 'all'; histMonth = 'all'; histQuery = '';
+        histPreset = 'all'; histFrom = ''; histTo = '';
         state = {
           recordId: null, dirty: false,
           date: today(), shop: '', sheetNo: '',
